@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>BriefCatcher v3.5 — Cut & Capture PDF Notebook</title>
+  <title>BriefCatcher v3.6 — Project Folder PDF Notebook</title>
   <style>
     :root {
       --bg: #111318;
@@ -164,14 +164,14 @@
 <body>
   <div class="app">
     <div class="topbar">
-      <div class="brand"><strong>BriefCatcher</strong><span>v3.5 cut/capture</span></div>
+      <div class="brand"><strong>BriefCatcher</strong><span>v3.6 project folder</span></div>
       <div class="toolbarGroup">
         <button id="openFilesBtn" class="primary">Open PDF(s)</button>
         <button id="chooseFolderBtn">Choose Folder</button>
         <input id="fileInput" class="hidden" type="file" accept="application/pdf,.pdf" multiple />
       </div>
       <div class="toolbarGroup">
-        <button id="saveBtn" class="good">Save Notes</button>
+        <button id="saveBtn" class="good">Save Project JSON</button>
         <button id="exportBtn">Download Project JSON</button>
         <button id="importBtn">Upload Project JSON</button>
         <input id="importInput" class="hidden" type="file" accept="application/json,.json" />
@@ -180,7 +180,7 @@
         <button id="mdBtn">Export Markdown</button>
         <button id="docxBtn">Export DOCX</button>
         <button id="stateBiopsyBtn">State Biopsy</button>
-        <button id="helpBtn" class="ghost">Help</button>
+        <button id="helpBtn" class="ghost">About</button>
       </div>
       <div id="status" class="status">Open a PDF or choose a folder. Nothing leaves this browser.</div>
     </div>
@@ -221,14 +221,15 @@
             <button id="toggleRightPaneBtn" title="Show or hide the notes/payload pane">Notes: ON</button>
             <label class="small inlineCtl" title="Adjust page margin inside the viewer so you can capture more of the page area.">Margin <input id="stagePadInput" type="range" min="0" max="72" value="24" /></label>
             <label class="small inlineCtl" title="Adjust notes pane width.">Notes width <input id="rightPaneWidthInput" type="range" min="360" max="880" value="520" /></label>
+            <button id="resetLayoutBtn" title="Restore docs pane, notes pane, margins, and width">Reset layout</button>
           </div>
           <button id="captureModeBtn" class="activeToggle">Capture: ON</button>
         </div>
         <div id="pdfStage" class="pdfStage">
           <div class="emptyState">
             <h1>Legal PDF on the left. Captures and notes on the right.</h1>
-            <p>Open a PDF, then drag a rectangle over the exact region you care about. BriefCatcher stores the visual clipping, page number, position, note, and tags.</p>
-            <p>This avoids brittle PDF text selection and works better for tables, weird formatting, exhibits, and scans.</p>
+            <p>Best workflow: create one dedicated case folder, put your PDFs there, then click <strong>Choose Folder</strong>. BriefCatcher will keep a <code>briefcatcher_project.json</code> project file in that folder.</p>
+            <p>Drag a rectangle over a source section to capture it. Notes, images, page position, layout, and your last PDF/page are saved into the project JSON.</p>
           </div>
         </div>
       </section>
@@ -319,26 +320,38 @@
   <div id="helpModal" class="modalOverlay hidden">
     <div class="modal">
       <header>
-        <h2>BriefCatcher v3.5 help</h2>
+        <h2>About BriefCatcher v3.6</h2>
         <button id="closeHelpBtn">Close</button>
       </header>
       <section>
+        <h3>Recommended workflow</h3>
         <ol>
-          <li><strong>Open PDF(s)</strong> for quick use, or <strong>Choose Folder</strong> to list PDFs from a local folder.</li>
-          <li>Use the viewer controls to <strong>hide/show Docs or Notes</strong>, adjust the <strong>viewer margin</strong>, and widen/narrow the <strong>notes pane</strong> while capturing.</li>
-          <li>Drag a rectangle over the PDF. The selected visual region is clipped into a note card.</li>
-          <li>Add notes and tags under the clipping. Search finds notes by filename, page, note, and tags.</li>
-          <li><strong>Jump</strong> returns to the captured page and flashes the saved source box.</li>
-          <li><strong>Erase image</strong> removes the visual capture but keeps the note. <strong>Delete</strong> removes the whole card.</li>
-          <li><strong>Save Notes</strong> writes <code>briefcatcher_notes_v3.json</code> into the chosen folder when possible. Otherwise use Download Project JSON.</li>
-          <li><strong>Export DOCX</strong> creates a Word document containing the captured images, page references, tags, and notes.</li>
-          <li>Use the rotate buttons if a PDF page is sideways. Captures remember the rotation they were made under.</li>
-          <li><strong>v3.2 rendering fix:</strong> PDF.js is pinned and given its worker, WASM, CMap, and standard-font asset paths. This helps scanned/legal PDFs whose page image is JBIG2/JPEG2000-compressed or whose fonts/CMaps need helper files.</li>
-          <li><strong>Ask AI Payload</strong> creates a copyable payload only. It does not send anything to an AI service.</li>
-          <li><strong>State Biopsy</strong> creates a copyable debug snapshot of app state, loaded PDFs, note/capture metadata, storage support, scan messages, and recent errors. Images are omitted unless you explicitly include them.</li>
+          <li>Create a dedicated folder for the matter/case/project.</li>
+          <li>Put all PDFs you want to review in that folder.</li>
+          <li>Open BriefCatcher and click <strong>Choose Folder</strong>.</li>
+          <li>Draw boxes over important PDF sections. Each box becomes a capture card on the right.</li>
+          <li>Write your note and tags under each capture.</li>
+          <li>Click <strong>Save Project JSON</strong>. This creates or updates <code>briefcatcher_project.json</code> in the folder.</li>
+          <li>Next time, open the same folder. BriefCatcher will reload the project file and try to return to the last PDF, page, zoom, rotation, layout, and active capture.</li>
         </ol>
-        <p><strong>Privacy:</strong> PDFs and notes are processed locally in your browser. This file loads PDF.js, its worker, and decoder/font helper assets from a CDN unless you later vendor them into the same folder.</p>
-        <p><strong>Storage note:</strong> image captures are larger than text highlights. BriefCatcher autosaves to browser memory, but use Save/Download Project JSON frequently for important legal work.</p>
+        <h3>Persistence model</h3>
+        <ul>
+          <li><strong>Browser memory:</strong> autosaves while you work.</li>
+          <li><strong>Project JSON:</strong> portable backup/reload file. This is the important one.</li>
+          <li><strong>Dedicated folder:</strong> best mode. Keep PDFs and <code>briefcatcher_project.json</code> together.</li>
+          <li><strong>Upload Project JSON:</strong> restores notes if you move computers or switch from old file/browser storage. You still need to reload the PDFs or choose the folder so the app can show source pages.</li>
+        </ul>
+        <h3>Core controls</h3>
+        <ul>
+          <li><strong>Jump</strong> returns to the captured page and flashes the source box.</li>
+          <li><strong>Erase image</strong> removes a visual capture but keeps the note/page/tags.</li>
+          <li><strong>Delete</strong> removes the entire capture card.</li>
+          <li><strong>Reset layout</strong> restores Docs pane, Notes pane, viewer margin, and right-pane width.</li>
+          <li><strong>State Biopsy</strong> creates a debug snapshot for troubleshooting.</li>
+          <li><strong>Ask AI Payload</strong> builds a local PDF/Markdown/JSON packet. It does not call AI.</li>
+        </ul>
+        <p><strong>Privacy:</strong> PDFs and notes are processed locally in your browser. This CDN build loads PDF.js/jsPDF/DOCX helper libraries from the internet, so use redacted/test material unless you later use a fully vendored local build.</p>
+        <p><strong>Storage note:</strong> image captures are large. Use <strong>Save Project JSON</strong> in a dedicated folder frequently. The project file is the reloadable, portable source of truth.</p>
       </section>
     </div>
   </div>
@@ -364,8 +377,9 @@
     };
     pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_SRC;
 
-    const NOTES_FILE = 'briefcatcher_notes_v3.json';
-    const LOCAL_KEY = 'briefcatcher_v3_notes_marker';
+    const PROJECT_FILE = 'briefcatcher_project.json';
+    const NOTES_FILE = PROJECT_FILE;
+    const LOCAL_KEY = 'briefcatcher_v3_project_marker';
     const DB_NAME = 'briefcatcher_v2'; // keep v2 database name so v3 sees your existing local memory
     const DB_STORE = 'store';
 
@@ -378,7 +392,7 @@
       stateBiopsyBtn: $('stateBiopsyBtn'), biopsyModal: $('biopsyModal'), closeBiopsyBtn: $('closeBiopsyBtn'), refreshBiopsyBtn: $('refreshBiopsyBtn'),
       copyBiopsyBtn: $('copyBiopsyBtn'), downloadBiopsyBtn: $('downloadBiopsyBtn'), biopsyOutput: $('biopsyOutput'), biopsyIncludeImages: $('biopsyIncludeImages'),
       docList: $('docList'), pdfStage: $('pdfStage'), prevPageBtn: $('prevPageBtn'), nextPageBtn: $('nextPageBtn'),
-      stagePadInput: $('stagePadInput'), rightPaneWidthInput: $('rightPaneWidthInput'), toggleLeftPaneBtn: $('toggleLeftPaneBtn'), toggleRightPaneBtn: $('toggleRightPaneBtn'),
+      stagePadInput: $('stagePadInput'), rightPaneWidthInput: $('rightPaneWidthInput'), toggleLeftPaneBtn: $('toggleLeftPaneBtn'), toggleRightPaneBtn: $('toggleRightPaneBtn'), resetLayoutBtn: $('resetLayoutBtn'),
       pageInput: $('pageInput'), pageCount: $('pageCount'), scaleInput: $('scaleInput'), rotateLeftBtn: $('rotateLeftBtn'), rotateRightBtn: $('rotateRightBtn'), rotationLabel: $('rotationLabel'), captureModeBtn: $('captureModeBtn'), captureHint: $('captureHint'),
       notebookTab: $('notebookTab'), aiTab: $('aiTab'), notebookHeaderBlock: $('notebookHeaderBlock'), aiHeaderBlock: $('aiHeaderBlock'),
       notebookSub: $('notebookSub'), noteSearch: $('noteSearch'), clearSearchBtn: $('clearSearchBtn'), notebookActions: $('notebookActions'),
@@ -419,6 +433,93 @@
       state.layout = { ...state.layout, ...partial };
       applyLayout();
       saveUiPrefs();
+    }
+
+    function resetLayout() {
+      state.layout = { stagePad: 24, rightPaneWidth: 520, leftVisible: true, rightVisible: true };
+      applyLayout();
+      saveUiPrefs();
+      scheduleSave();
+      toast('Layout reset.');
+    }
+    function setScaleInputValue(value) {
+      const s = String(Number(value) || 1.25);
+      if ([...els.scaleInput.options].some(o => o.value === s)) els.scaleInput.value = s;
+      else els.scaleInput.value = '1.25';
+      state.currentScale = Number(els.scaleInput.value) || 1.25;
+    }
+    function currentDocIdentity() {
+      const d = currentDoc();
+      return d ? { key: d.key, name: d.name, path: d.path || d.name, size: d.size || 0, lastModified: d.lastModified || 0 } : null;
+    }
+    function syncWorkspaceState() {
+      state.notes.version = 3.6;
+      state.notes.app = 'BriefCatcher';
+      state.notes.mode = 'project-folder-cut-capture';
+      state.notes.workspace ||= {};
+      const existingIdentity = state.notes.workspace.currentDocIdentity || null;
+      state.notes.workspace = {
+        appVersion: '3.6',
+        updatedAt: new Date().toISOString(),
+        projectFile: PROJECT_FILE,
+        projectPlaceholder: 'Keep this JSON file with the PDFs in a dedicated BriefCatcher folder. It stores notes, capture images, source mapping, and last-view state.',
+        currentKey: state.currentKey,
+        currentDocIdentity: currentDocIdentity() || existingIdentity,
+        currentPage: state.currentPage || 1,
+        currentScale: Number(state.currentScale || els.scaleInput?.value || 1.25),
+        currentRotation: Number(state.currentRotation || 0),
+        activeCaptureId: state.activeCaptureId || null,
+        viewMode: state.viewMode || 'all',
+        activeTab: state.activeTab || 'notebook',
+        layout: state.layout || loadUiPrefs(),
+        folderMode: !!state.directoryHandle,
+        pdfCountAtSave: state.docs.size,
+        captureCountAtSave: allCaptures().length
+      };
+      state.notes.updatedAt = state.notes.workspace.updatedAt;
+      return state.notes.workspace;
+    }
+    function applyWorkspaceState() {
+      const ws = state.notes.workspace || {};
+      if (ws.layout) {
+        state.layout = { ...loadUiPrefs(), ...ws.layout };
+        applyLayout();
+      }
+      if (ws.currentScale) setScaleInputValue(ws.currentScale);
+      if (ws.currentRotation !== undefined && ws.currentRotation !== null) {
+        state.currentRotation = Number(ws.currentRotation) || 0;
+        updateRotationLabel();
+      }
+      if (ws.viewMode) state.viewMode = ws.viewMode;
+      if (ws.activeTab) switchTab(ws.activeTab);
+      if (ws.activeCaptureId) state.activeCaptureId = ws.activeCaptureId;
+    }
+    function findWorkspaceDocKey() {
+      const ws = state.notes.workspace || {};
+      if (ws.currentKey && state.docs.has(ws.currentKey)) return ws.currentKey;
+      const id = ws.currentDocIdentity || {};
+      const docs = [...state.docs.values()];
+      let match = docs.find(d => (d.path || d.name) === id.path && (d.size || 0) === (id.size || 0) && (d.lastModified || 0) === (id.lastModified || 0));
+      if (match) return match.key;
+      match = docs.find(d => d.name === id.name && (d.size || 0) === (id.size || 0));
+      if (match) return match.key;
+      match = docs.find(d => (d.path || d.name) === id.path || d.name === id.name);
+      return match?.key || null;
+    }
+    async function restoreWorkspaceAfterDocsLoad(force = false) {
+      applyWorkspaceState();
+      const key = findWorkspaceDocKey();
+      if (!key || !state.docs.has(key)) {
+        renderScanReport();
+        return false;
+      }
+      if (force || !state.currentKey || state.currentKey !== key) await loadDocument(key);
+      const ws = state.notes.workspace || {};
+      if (ws.currentPage && state.currentPdf) await renderPage(Number(ws.currentPage) || 1);
+      if (ws.activeCaptureId) state.activeCaptureId = ws.activeCaptureId;
+      renderCards();
+      drawSavedBoxes(els.pdfStage.querySelector('.savedLayer'));
+      return true;
     }
 
     const DEBUG_LOG = [];
@@ -557,8 +658,9 @@
       });
     }
     async function scheduleSave() {
+      syncWorkspaceState();
       state.notes.updatedAt = new Date().toISOString();
-      localStorage.setItem(LOCAL_KEY, JSON.stringify({ updatedAt: state.notes.updatedAt }));
+      localStorage.setItem(LOCAL_KEY, JSON.stringify({ updatedAt: state.notes.updatedAt, projectFile: PROJECT_FILE }));
       clearTimeout(state.saveTimer);
       state.saveTimer = setTimeout(() => setStatus('Autosaved to browser database. Use Save/Export for portable backup.'), 250);
       try { await idbSet('notes', state.notes); } catch (e) { console.warn('IndexedDB autosave failed', e); }
@@ -568,8 +670,9 @@
         const stored = await idbGet('notes');
         if (stored && stored.documents) {
           state.notes = stored;
-          state.notes.version = 3; state.notes.mode = 'cut-capture';
+          state.notes.version = 3.6; state.notes.mode = 'project-folder-cut-capture';
           for (const doc of Object.values(state.notes.documents || {})) normalizeDoc(doc);
+          applyWorkspaceState();
         }
       } catch (e) { console.warn('Could not load local notes', e); }
     }
@@ -632,26 +735,35 @@
       if (!count) state.scanMessages.push('No PDF files found. Folder scan includes subfolders, but only files ending in .pdf are listed.');
       await loadNotesFromFolderIfPresent();
       renderDocList(); renderCards(); renderScanReport();
-      if (count && !state.currentKey) await loadDocument([...state.docs.keys()][0]);
-      setStatus(`Folder loaded: ${count} PDF${count === 1 ? '' : 's'} including subfolders.`);
+      const restored = await restoreWorkspaceAfterDocsLoad(true);
+      if (count && !restored && !state.currentKey) await loadDocument([...state.docs.keys()][0]);
+      setStatus(`Folder loaded: ${count} PDF${count === 1 ? '' : 's'} including subfolders. ${restored ? 'Project state restored.' : 'Click Save Project JSON to create/update the project file.'}`);
     }
     async function loadNotesFromFolderIfPresent() {
       if (!state.directoryHandle) return;
-      for (const candidate of [NOTES_FILE, 'briefcatcher_notes_v2.json', 'briefcatcher_notes.json']) {
+      let foundProject = false;
+      for (const candidate of [PROJECT_FILE, 'briefcatcher_notes_v3.json', 'briefcatcher_notes_v2.json', 'briefcatcher_notes.json']) {
         try {
           const noteHandle = await state.directoryHandle.getFileHandle(candidate, { create: false });
           const file = await noteHandle.getFile();
           const parsed = JSON.parse(await file.text());
           if (parsed && parsed.documents) {
             state.notes = parsed;
-            state.notes.version = 3;
-            state.notes.mode = 'cut-capture';
+            state.notes.version = 3.6;
+            state.notes.mode = 'project-folder-cut-capture';
             for (const doc of Object.values(state.notes.documents || {})) normalizeDoc(doc);
+            applyWorkspaceState();
+            foundProject = true;
             await scheduleSave();
             toast(`Loaded ${candidate} from folder.`);
             return;
           }
         } catch (e) {}
+      }
+      if (!foundProject) {
+        state.notes.workspace ||= {};
+        state.notes.workspace.projectPlaceholder = `No ${PROJECT_FILE} was found in this folder yet. Click Save Project JSON to create it.`;
+        state.scanMessages.push(`No ${PROJECT_FILE} found yet. Save Project JSON will create a reloadable placeholder/project file in this folder.`);
       }
     }
 
@@ -659,8 +771,11 @@
       const doc = state.docs.get(key);
       if (!doc) return;
       state.currentKey = key;
-      state.currentPage = 1;
-      state.currentRotation = Number(ensureDocNote(doc).rotation || 0);
+      const ws = state.notes.workspace || {};
+      const restoringThisDoc = key === findWorkspaceDocKey();
+      state.currentPage = restoringThisDoc ? Math.max(1, Number(ws.currentPage || 1)) : 1;
+      state.currentRotation = restoringThisDoc ? Number(ws.currentRotation ?? ensureDocNote(doc).rotation ?? 0) : Number(ensureDocNote(doc).rotation || 0);
+      if (restoringThisDoc && ws.currentScale) setScaleInputValue(ws.currentScale);
       updateRotationLabel();
       state.activeCaptureId = null;
       ensureDocNote(doc);
@@ -674,7 +789,7 @@
         state.currentPdf = await pdfjsLib.getDocument({ data, ...PDF_LOAD_OPTIONS }).promise;
         els.pageCount.textContent = String(state.currentPdf.numPages);
         els.pageInput.value = '1';
-        await renderPage(1);
+        await renderPage(state.currentPage || 1);
         setStatus(`Loaded ${doc.name}. Drag a region to capture.`);
       } catch (err) {
         console.error(err);
@@ -721,6 +836,7 @@
       });
       drawSavedBoxes(savedLayer);
       setStatus(`Page ${num} rendered. Drag to cut/capture.`);
+      scheduleSave();
     }
 
     function attachCaptureEvents(layer, wrap, canvas) {
@@ -990,8 +1106,8 @@
           const writable = await handle.createWritable();
           await writable.write(JSON.stringify(state.notes, null, 2));
           await writable.close();
-          toast(`Saved ${NOTES_FILE} to folder.`);
-          setStatus(`Saved ${NOTES_FILE}.`);
+          toast(`Saved ${PROJECT_FILE} to folder.`);
+          setStatus(`Saved ${PROJECT_FILE}. Last PDF/page/layout are included.`);
           return;
         } catch (e) {
           console.warn(e);
@@ -999,9 +1115,9 @@
         }
       }
       downloadFile(NOTES_FILE, JSON.stringify(state.notes, null, 2), 'application/json');
-      toast('Exported notes JSON.');
+      toast('Exported project JSON.');
     }
-    function exportJson() { downloadFile(NOTES_FILE, JSON.stringify(state.notes, null, 2), 'application/json'); }
+    function exportJson() { syncWorkspaceState(); downloadFile(PROJECT_FILE, JSON.stringify(state.notes, null, 2), 'application/json'); }
     function updateRotationLabel() {
       state.currentRotation = ((Number(state.currentRotation) % 360) + 360) % 360;
       if (els.rotationLabel) els.rotationLabel.textContent = `${state.currentRotation}°`;
@@ -1020,7 +1136,14 @@
       if (!els.scanReport) return;
       const count = state.docs.size;
       const extras = state.scanMessages || [];
-      const lines = [`Folder memory: ${allCaptures().length} capture${allCaptures().length === 1 ? '' : 's'} in browser memory.`, `Loaded PDFs: ${count}. Folder scans include subfolders.`];
+      const ws = state.notes.workspace || {};
+      const lines = [
+        `Project file: ${PROJECT_FILE}`,
+        `Dedicated folder: ${state.directoryHandle ? 'selected' : 'not selected'}`,
+        `Folder memory: ${allCaptures().length} capture${allCaptures().length === 1 ? '' : 's'} in browser memory.`,
+        `Loaded PDFs: ${count}. Folder scans include subfolders.`,
+        ws.currentDocIdentity ? `Last saved place: ${ws.currentDocIdentity.path || ws.currentDocIdentity.name || 'PDF'} page ${ws.currentPage || 1}` : 'Last saved place: none yet.'
+      ];
       if (extras.length) lines.push(...extras.slice(0, 5));
       if (extras.length > 5) lines.push(`...and ${extras.length - 5} more scan message(s).`);
       els.scanReport.innerHTML = lines.map(escapeHtml).join('<br>');
@@ -1315,7 +1438,9 @@
           imageCaptures,
           erasedOrNoImageCaptures: totalCaptures - imageCaptures,
           searchText: els.noteSearch?.value || '',
-          lastBiopsyAt: state.lastBiopsyAt
+          lastBiopsyAt: state.lastBiopsyAt,
+          workspace: state.notes.workspace || null,
+          projectFile: PROJECT_FILE
         },
         renderState: {
           canvas: canvas ? { width: canvas.width, height: canvas.height, cssWidth: canvas.style.width, cssHeight: canvas.style.height } : null,
@@ -1369,6 +1494,7 @@
       els.notebookActions.classList.toggle('hidden', !notebook);
       els.cards.classList.toggle('hidden', !notebook);
       els.payloadPane.classList.toggle('hidden', notebook);
+      scheduleSave();
     }
     function payloadRows() {
       let rows = allCaptures();
@@ -1461,10 +1587,11 @@
     els.docxBtn.addEventListener('click', exportDocx);
     els.rotateLeftBtn.addEventListener('click', () => rotatePage(-90));
     els.rotateRightBtn.addEventListener('click', () => rotatePage(90));
-    els.stagePadInput?.addEventListener('input', () => updateLayout({ stagePad: Number(els.stagePadInput.value) || 24 }));
-    els.rightPaneWidthInput?.addEventListener('input', () => updateLayout({ rightPaneWidth: Number(els.rightPaneWidthInput.value) || 520 }));
-    els.toggleLeftPaneBtn?.addEventListener('click', () => updateLayout({ leftVisible: !state.layout.leftVisible }));
-    els.toggleRightPaneBtn?.addEventListener('click', () => updateLayout({ rightVisible: !state.layout.rightVisible }));
+    els.stagePadInput?.addEventListener('input', () => { updateLayout({ stagePad: Number(els.stagePadInput.value) || 24 }); scheduleSave(); });
+    els.rightPaneWidthInput?.addEventListener('input', () => { updateLayout({ rightPaneWidth: Number(els.rightPaneWidthInput.value) || 520 }); scheduleSave(); });
+    els.toggleLeftPaneBtn?.addEventListener('click', () => { updateLayout({ leftVisible: !state.layout.leftVisible }); scheduleSave(); });
+    els.toggleRightPaneBtn?.addEventListener('click', () => { updateLayout({ rightVisible: !state.layout.rightVisible }); scheduleSave(); });
+    els.resetLayoutBtn?.addEventListener('click', resetLayout);
     els.noteSearch.addEventListener('input', renderCards);
     els.clearSearchBtn.addEventListener('click', () => { els.noteSearch.value = ''; renderCards(); });
     els.showAllBtn.addEventListener('click', () => { state.viewMode = 'all'; renderCards(); toast('Showing all notes.'); });
@@ -1490,8 +1617,9 @@
       }
     });
 
-    debugLog('app.start', { version: '3.5', protocol: location.protocol, href: location.href, pdfjsVersionPin: PDFJS_VERSION_PIN, pdfjsBase: PDFJS_BASE });
+    debugLog('app.start', { version: '3.6', protocol: location.protocol, href: location.href, pdfjsVersionPin: PDFJS_VERSION_PIN, pdfjsBase: PDFJS_BASE });
     await loadStoredNotes();
+    applyWorkspaceState();
     applyLayout();
     renderDocList();
     renderCards();
