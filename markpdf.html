@@ -1,0 +1,1819 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BriefCatcher v3.6 — Project Folder PDF Notebook</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --panel: #181b22;
+      --panel2: #20242e;
+      --ink: #f3f4f6;
+      --muted: #a8b0c0;
+      --line: #323846;
+      --accent: #eab308;
+      --accent2: #60a5fa;
+      --danger: #fb7185;
+      --ok: #34d399;
+      --paper: #e9e5dc;
+      --shadow: rgba(0,0,0,.35);
+      --radius: 14px;
+      --feed: #1f2937;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+    body { overflow: hidden; }
+    button, input, textarea, select { font: inherit; }
+    button {
+      border: 1px solid var(--line); background: var(--panel2); color: var(--ink);
+      padding: 8px 10px; border-radius: 10px; cursor: pointer;
+      box-shadow: 0 1px 0 rgba(255,255,255,.05) inset;
+    }
+    button:hover { border-color: #4a5568; background: #252a36; }
+    button.primary { background: #3b2f13; border-color: #8b6f12; color: #fff7cc; }
+    button.good { background: #102d25; border-color: #1d6b55; color: #d1fae5; }
+    button.danger { background: #33151c; border-color: #7f1d2d; color: #ffe4e6; }
+    button.ghost { background: transparent; }
+    button.activeToggle { background: #172554; border-color: #60a5fa; color: #dbeafe; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    input, textarea, select {
+      background: #0e1015; color: var(--ink); border: 1px solid var(--line); border-radius: 10px;
+      padding: 8px 10px; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent2); box-shadow: 0 0 0 2px rgba(96,165,250,.15); }
+    textarea { resize: vertical; min-height: 74px; width: 100%; line-height: 1.35; }
+    label { color: var(--muted); font-size: 12px; }
+    .app { display: grid; grid-template-rows: auto 1fr; height: 100%; }
+    .topbar {
+      display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #171a21, #111318); min-height: 58px;
+    }
+    .brand { display: flex; align-items: baseline; gap: 8px; margin-right: 6px; min-width: 186px; }
+    .brand strong { font-size: 17px; letter-spacing: .2px; }
+    .brand span { color: var(--muted); font-size: 12px; }
+    .toolbarGroup { display:flex; gap:8px; align-items:center; padding-right: 8px; border-right: 1px solid var(--line); }
+    .toolbarGroup:last-child { border-right: 0; }
+    .status { margin-left: auto; color: var(--muted); font-size: 12px; max-width: 42vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .main { display: grid; grid-template-columns: 300px minmax(480px, 1fr) minmax(390px, 520px); min-height: 0; }
+    .sidebar, .viewerWrap, .rightPane { min-height: 0; border-right: 1px solid var(--line); }
+    .sidebar { background: var(--panel); display: grid; grid-template-rows: auto 1fr auto; }
+    .sideHeader { padding: 12px; border-bottom: 1px solid var(--line); }
+    .sideHeader h2, .rightHeader h2 { margin: 0 0 8px; font-size: 14px; color: #dbeafe; }
+    .small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+    .docList { overflow: auto; padding: 8px; }
+    .docItem {
+      padding: 10px; border: 1px solid transparent; border-radius: 12px; margin-bottom: 8px; cursor: pointer;
+      background: #151821;
+    }
+    .docItem:hover { border-color: #3f4656; }
+    .docItem.active { border-color: var(--accent); background: #211d11; }
+    .docName { font-weight: 650; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .docMeta { margin-top: 4px; color: var(--muted); font-size: 11px; display:flex; gap:8px; flex-wrap: wrap; }
+    .sideFooter { padding: 10px 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    .viewerWrap { background: #0a0c10; display: grid; grid-template-rows: auto 1fr; }
+    .viewerToolbar {
+      display:flex; align-items:center; gap:8px; flex-wrap: wrap; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--panel);
+    }
+    .viewerToolbar .spacer { flex: 1; }
+    .pageBox { display:flex; align-items:center; gap:6px; color: var(--muted); font-size: 13px; }
+    #pageInput { width: 64px; text-align: center; }
+    #scaleInput { width: 82px; }
+    .captureHint { color: #fef3c7; background: #26200c; border:1px solid #6d560c; border-radius: 999px; padding:4px 8px; font-size: 12px; }
+    .pdfStage { overflow: auto; padding: 24px; display: grid; place-items: start center; }
+    .inlineCtl { display:flex; align-items:center; gap:6px; }
+    .inlineCtl input[type="range"] { width: 92px; }
+    .layoutBtns { display:flex; align-items:center; gap:8px; }
+    .emptyState {
+      max-width: 620px; margin: 8vh auto; color: var(--muted); background: #12161f; border: 1px dashed #3d4554;
+      border-radius: var(--radius); padding: 22px; line-height: 1.5;
+    }
+    .emptyState h1 { margin: 0 0 8px; color: var(--ink); font-size: 22px; }
+    .emptyState code { font-family: var(--mono); color: #fef3c7; }
+    .pageCanvasWrap {
+      position: relative; background: white; box-shadow: 0 16px 50px var(--shadow); overflow: hidden;
+      user-select: none; touch-action: none;
+    }
+    canvas.pdfCanvas { display:block; position: relative; z-index: 1; }
+    .savedLayer, .captureLayer { position: absolute; inset: 0; }
+    .savedLayer { z-index: 2; pointer-events: none; }
+    .captureLayer { z-index: 3; cursor: crosshair; }
+    .savedBox { position:absolute; background: rgba(234,179,8,.17); outline: 2px solid rgba(234,179,8,.65); border-radius: 3px; }
+    .savedBox.active { background: rgba(96,165,250,.20); outline-color: rgba(96,165,250,.95); }
+    .rubberBox { position:absolute; border:2px dashed #38bdf8; background: rgba(56,189,248,.12); border-radius: 4px; pointer-events:none; }
+    .rightPane { background: var(--panel); display:grid; grid-template-rows: auto auto 1fr; border-right: 0; }
+    .rightHeader { padding: 12px; border-bottom: 1px solid var(--line); }
+    .tabs { display:flex; gap:8px; margin-bottom: 10px; }
+    .tabBtn { flex:1; }
+    .tabBtn.active { background:#172554; border-color:#60a5fa; color:#dbeafe; }
+    .searchBlock { display:flex; gap:8px; margin-top: 8px; }
+    .searchBlock input { flex:1; }
+    .notebookActions { display:grid; grid-template-columns: 1fr 1fr; gap:8px; padding: 10px 12px; border-bottom: 1px solid var(--line); background:#141820; }
+    .noteSortBtn { grid-column: 1 / -1; }
+    .eventLine { display:flex; align-items:flex-end; gap:8px; margin-top:8px; }
+    .eventLine label { display:flex; flex-direction:column; gap:3px; font-size:10px; color:var(--muted); min-width:0; flex:1; }
+    .eventLine input[type="datetime-local"] { width:100%; min-width:0; padding:5px 6px; font-size:11px; color-scheme:dark; background:#0e1015; border:1px solid var(--line); border-radius:8px; color:#e5e7eb; }
+    .evHint { font-size:10px; color:var(--accent); white-space:nowrap; padding-bottom:6px; }
+    .cards { overflow:auto; padding: 12px; }
+    .card {
+      border: 1px solid var(--line); border-radius: 14px; background: #11151d; margin-bottom: 12px; overflow: hidden;
+    }
+    .feedHint { color: var(--muted); font-size: 12px; padding: 0 2px 10px; }
+    .scanReport { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.35; max-height: 100px; overflow:auto; }
+    .card.activeCard { border-color: var(--accent2); box-shadow: 0 0 0 2px rgba(96,165,250,.12); }
+    .cardTop { padding: 10px 10px 8px; border-bottom: 1px solid #252b38; display:flex; gap:8px; align-items:center; }
+    .pill { font-size: 11px; color:#111827; background: #facc15; border-radius: 999px; padding: 3px 7px; font-weight: 700; }
+    .pill.blue { background: #93c5fd; }
+    .pill.gray { background: #cbd5e1; }
+    .cardTop .grow { flex:1; min-width:0; color: var(--muted); font-size: 12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .clipWrap { padding: 10px; background:#0d1017; border-bottom: 1px solid #252b38; }
+    .clipImage { display:block; max-width:100%; border-radius: 10px; border:1px solid #2b3140; background:white; }
+    .erasedClip { color:#94a3b8; border:1px dashed #3d4554; border-radius:10px; padding:14px; background:#0b0e14; font-size:13px; }
+    .cardBody { padding: 10px; display:grid; gap:8px; }
+    .tagsLine { display:flex; gap:8px; align-items:center; }
+    .tagsLine input { width:100%; }
+    .cardBtns { display:flex; gap:8px; justify-content:flex-end; flex-wrap: wrap; }
+    .kbd { font-family: var(--mono); font-size: 11px; color:#fef3c7; background:#26200c; border:1px solid #6d560c; border-radius:6px; padding:2px 5px; }
+    .hidden { display:none !important; }
+    .payloadPane { overflow:auto; padding: 12px; display:grid; gap:12px; }
+    .warningBox { border:1px solid #854d0e; background:#241a09; color:#fde68a; border-radius:14px; padding:12px; line-height:1.45; font-size:13px; }
+    .payloadControls { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    .payloadControls .full { grid-column: 1 / -1; }
+    .checkRow { display:flex; gap:8px; align-items:center; color:var(--muted); font-size:13px; }
+    #payloadOutput { min-height: 260px; font-family: var(--mono); font-size: 12px; white-space: pre; }
+    .biopsyControls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+    #biopsyOutput { min-height: 46vh; width:100%; font-family: var(--mono); font-size: 11px; white-space: pre; }
+    .biopsyWarn { border:1px solid #854d0e; background:#241a09; color:#fde68a; border-radius:12px; padding:10px; font-size:12px; line-height:1.45; margin-bottom:10px; }
+    .toast {
+      position: fixed; right: 18px; bottom: 18px; max-width: 460px; padding: 12px 14px; background:#0f172a;
+      border:1px solid #334155; color:#e2e8f0; border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,.35);
+      z-index:999; font-size:13px; opacity:0; transform: translateY(10px); transition:.18s ease;
+    }
+    .toast.show { opacity:1; transform: translateY(0); }
+    .modalOverlay { position:fixed; inset:0; background:rgba(0,0,0,.6); display:grid; place-items:center; z-index: 1000; }
+    .modal { width:min(780px, 92vw); max-height: 86vh; overflow:auto; background:#111827; border:1px solid #3b4252; border-radius: 18px; box-shadow: 0 24px 80px rgba(0,0,0,.55); }
+    .modal header { display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-bottom:1px solid #2f3645; }
+    .modal header h2 { margin:0; font-size:16px; }
+    .modal section { padding:16px; color:#d1d5db; line-height:1.55; }
+    .modal li { margin: 8px 0; }
+    .sortRow { margin-top: 8px; }
+    .sortRow button { width: 100%; font-size: 12px; padding: 6px 8px; }
+    .docItem.status-not_seen { box-shadow: inset 3px 0 0 #4b5563; }
+    .docItem.status-reviewing { box-shadow: inset 3px 0 0 var(--accent); }
+    .docItem.status-reviewed { box-shadow: inset 3px 0 0 var(--ok); }
+    .docDate { color: #cbd5e1; }
+    .statusBtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 8px; }
+    .statusBtns button { padding: 4px 2px; font-size: 10px; border-radius: 8px; background: #0e1015; border: 1px solid var(--line); color: var(--muted); min-width: 0; box-shadow: none; }
+    .statusBtns button:hover { border-color: #4a5568; background: #1a1e27; }
+    .statusBtns button.sel-not_seen { background: #2b303a; border-color: #5b6472; color: #e5e7eb; }
+    .statusBtns button.sel-reviewing { background: #3b2f13; border-color: #8b6f12; color: #fde68a; }
+    .statusBtns button.sel-reviewed { background: #102d25; border-color: #1d6b55; color: #d1fae5; }
+    .dateRow { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    .dateRow label { display: flex; flex-direction: column; gap: 3px; font-size: 10px; color: var(--muted); min-width: 0; }
+    .dateRow input[type="date"] { width: 100%; min-width: 0; padding: 4px 6px; font-size: 11px; color-scheme: dark; }
+    @media (max-width: 1120px) {
+      .main { grid-template-columns: 240px 1fr 390px; }
+      .brand { min-width: 146px; }
+      .status { display:none; }
+      .captureHint { display:none; }
+      .dateRow { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand"><strong>BriefCatcher</strong><span>v3.6 project folder</span></div>
+      <div class="toolbarGroup">
+        <button id="openFilesBtn" class="primary">Open PDF(s)</button>
+        <button id="chooseFolderBtn">Choose Folder</button>
+        <input id="fileInput" class="hidden" type="file" accept="application/pdf,.pdf" multiple />
+      </div>
+      <div class="toolbarGroup">
+        <button id="saveBtn" class="good">Save Project JSON</button>
+        <button id="exportBtn">Download Project JSON</button>
+        <button id="importBtn">Upload Project JSON</button>
+        <input id="importInput" class="hidden" type="file" accept="application/json,.json" />
+      </div>
+      <div class="toolbarGroup">
+        <button id="mdBtn">Export Markdown</button>
+        <button id="docxBtn">Export DOCX</button>
+        <button id="stateBiopsyBtn">State Biopsy</button>
+        <button id="helpBtn" class="ghost">About</button>
+      </div>
+      <div id="status" class="status">Open a PDF or choose a folder. Nothing leaves this browser.</div>
+    </div>
+
+    <div id="main" class="main">
+      <aside id="leftPane" class="sidebar">
+        <div class="sideHeader">
+          <h2>PDFs</h2>
+          <div class="small">Folder mode lists local PDFs. Notes are keyed by file name, size, and modified time.</div>
+          <div class="sortRow"><button id="docSortBtn" type="button" title="Toggle between A–Z name order and chronological order by the date you set on each file">Sort: Name</button></div>
+        </div>
+        <div id="docList" class="docList"></div>
+        <div class="sideFooter">
+          Draw a box on the PDF to cut/capture an image snippet. Then write the note under the captured clipping.
+          <div id="scanReport" class="scanReport"></div>
+        </div>
+      </aside>
+
+      <section id="viewerWrap" class="viewerWrap">
+        <div class="viewerToolbar">
+          <button id="prevPageBtn">◀</button>
+          <div class="pageBox">Page <input id="pageInput" value="1" /> / <span id="pageCount">—</span></div>
+          <button id="nextPageBtn">▶</button>
+          <select id="scaleInput" title="Zoom">
+            <option value="0.9">90%</option>
+            <option value="1.1">110%</option>
+            <option value="1.25" selected>125%</option>
+            <option value="1.5">150%</option>
+            <option value="1.75">175%</option>
+            <option value="2">200%</option>
+          </select>
+          <button id="rotateLeftBtn" title="Rotate page left">↶</button>
+          <button id="rotateRightBtn" title="Rotate page right">↷</button>
+          <span id="rotationLabel" class="small">0°</span>
+          <span id="captureHint" class="captureHint">Drag on the page to capture</span>
+          <div class="spacer"></div>
+          <div class="layoutBtns">
+            <button id="toggleLeftPaneBtn" title="Show or hide the PDF list">Docs: ON</button>
+            <button id="toggleRightPaneBtn" title="Show or hide the notes/payload pane">Notes: ON</button>
+            <label class="small inlineCtl" title="Adjust page margin inside the viewer so you can capture more of the page area.">Margin <input id="stagePadInput" type="range" min="0" max="72" value="24" /></label>
+            <label class="small inlineCtl" title="Adjust notes pane width.">Notes width <input id="rightPaneWidthInput" type="range" min="360" max="880" value="520" /></label>
+            <button id="resetLayoutBtn" title="Restore docs pane, notes pane, margins, and width">Reset layout</button>
+          </div>
+          <button id="captureModeBtn" class="activeToggle">Capture: ON</button>
+        </div>
+        <div id="pdfStage" class="pdfStage">
+          <div class="emptyState">
+            <h1>Legal PDF on the left. Captures and notes on the right.</h1>
+            <p>Best workflow: create one dedicated case folder, put your PDFs there, then click <strong>Choose Folder</strong>. BriefCatcher will keep a <code>briefcatcher_project.json</code> project file in that folder.</p>
+            <p>Drag a rectangle over a source section to capture it. Notes, images, page position, layout, and your last PDF/page are saved into the project JSON.</p>
+          </div>
+        </div>
+      </section>
+
+      <aside id="rightPane" class="rightPane">
+        <div class="rightHeader">
+          <div class="tabs">
+            <button id="notebookTab" class="tabBtn active">Notebook</button>
+            <button id="aiTab" class="tabBtn">Ask AI Payload</button>
+          </div>
+          <div id="notebookHeaderBlock">
+            <h2>Capture Notebook</h2>
+            <div class="small" id="notebookSub">No document loaded.</div>
+            <div class="searchBlock">
+              <input id="noteSearch" placeholder="Fuzzy find: bad fact, indemnity, page 12, Smith..." />
+              <button id="clearSearchBtn">Clear</button>
+            </div>
+          </div>
+          <div id="aiHeaderBlock" class="hidden">
+            <h2>Ask AI Payload Builder</h2>
+            <div class="small">Draft-only. It creates a reviewable payload from notes/captures. No AI call is made here.</div>
+          </div>
+        </div>
+
+        <div id="notebookActions" class="notebookActions">
+          <button id="showAllBtn">Scrolling Feed: All Captures</button>
+          <button id="showDocBtn">This PDF Only</button>
+          <button id="noteSortBtn" class="noteSortBtn" type="button" title="Toggle between most-recently-edited order and chronological order by each capture's event date/time">Sort: Recent</button>
+        </div>
+        <div id="cards" class="cards"></div>
+
+        <div id="payloadPane" class="payloadPane hidden">
+          <div class="warningBox">
+            <strong>Corporate/legal caution:</strong> do not paste privileged, confidential, protected, or corporate material into public AI tools. Use only approved corporate-only models/workflows after approval. This tab only prepares a payload for review.
+          </div>
+          <div class="payloadControls">
+            <div>
+              <label for="payloadScope">Scope</label>
+              <select id="payloadScope" style="width:100%; margin-top:4px;">
+                <option value="all" selected>All loaded notes</option>
+                <option value="current">Current PDF notes</option>
+              </select>
+            </div>
+            <div>
+              <label for="payloadFormat">Format</label>
+              <select id="payloadFormat" style="width:100%; margin-top:4px;">
+                <option value="pdf" selected>Single PDF bundle (default)</option>
+                <option value="markdown">Markdown briefing</option>
+                <option value="json">Structured JSON</option>
+              </select>
+            </div>
+            <label class="checkRow full"><input id="includeImages" type="checkbox" checked /> Embed captured section images. For text/json payloads this instead includes image data URLs, which can be very large.</label>
+            <div class="full">
+              <label for="aiQuestion">Question / instruction for the approved model</label>
+              <textarea id="aiQuestion" placeholder="Example: Summarize the strongest arguments, weak facts, timeline conflicts, and follow-up questions from these notes."></textarea>
+            </div>
+            <button id="buildPayloadBtn" class="primary">Build / Export Payload</button>
+            <button id="copyPayloadBtn">Copy Payload Text</button>
+          </div>
+          <textarea id="payloadOutput" placeholder="When format is PDF, BriefCatcher will download a single stitched payload PDF and summarize what it exported here."></textarea>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="biopsyModal" class="modalOverlay hidden">
+    <div class="modal">
+      <header>
+        <h2>State Biopsy — debug snapshot</h2>
+        <button id="closeBiopsyBtn">Close</button>
+      </header>
+      <section>
+        <div class="biopsyWarn">
+          This creates a local diagnostic JSON snapshot you can copy/paste for debugging. By default it omits raw capture images but includes file names, note text, tags, counts, browser/storage support, loaded PDF state, scan messages, and recent errors. Only share it where appropriate for confidential/legal work.
+        </div>
+        <div class="biopsyControls">
+          <button id="refreshBiopsyBtn" class="primary">Refresh Snapshot</button>
+          <button id="copyBiopsyBtn">Copy</button>
+          <button id="downloadBiopsyBtn">Download JSON</button>
+          <label class="checkRow"><input id="biopsyIncludeImages" type="checkbox" /> Include raw capture images — huge/sensitive</label>
+        </div>
+        <textarea id="biopsyOutput" spellcheck="false" placeholder="Click Refresh Snapshot."></textarea>
+      </section>
+    </div>
+  </div>
+
+  <div id="helpModal" class="modalOverlay hidden">
+    <div class="modal">
+      <header>
+        <h2>About BriefCatcher v3.6</h2>
+        <button id="closeHelpBtn">Close</button>
+      </header>
+      <section>
+        <h3>Recommended workflow</h3>
+        <ol>
+          <li>Create a dedicated folder for the matter/case/project.</li>
+          <li>Put all PDFs you want to review in that folder.</li>
+          <li>Open BriefCatcher and click <strong>Choose Folder</strong>.</li>
+          <li>Draw boxes over important PDF sections. Each box becomes a capture card on the right.</li>
+          <li>Write your note and tags under each capture.</li>
+          <li>Click <strong>Save Project JSON</strong>. This creates or updates <code>briefcatcher_project.json</code> in the folder.</li>
+          <li>Next time, open the same folder. BriefCatcher will reload the project file and try to return to the last PDF, page, zoom, rotation, layout, and active capture.</li>
+        </ol>
+        <h3>Persistence model</h3>
+        <ul>
+          <li><strong>Browser memory:</strong> autosaves while you work.</li>
+          <li><strong>Project JSON:</strong> portable backup/reload file. This is the important one.</li>
+          <li><strong>Dedicated folder:</strong> best mode. Keep PDFs and <code>briefcatcher_project.json</code> together.</li>
+          <li><strong>Upload Project JSON:</strong> restores notes if you move computers or switch from old file/browser storage. You still need to reload the PDFs or choose the folder so the app can show source pages.</li>
+        </ul>
+        <h3>Core controls</h3>
+        <ul>
+          <li><strong>Jump</strong> returns to the captured page and flashes the source box.</li>
+          <li><strong>Erase image</strong> removes a visual capture but keeps the note/page/tags.</li>
+          <li><strong>Delete</strong> removes the entire capture card.</li>
+          <li><strong>Reset layout</strong> restores Docs pane, Notes pane, viewer margin, and right-pane width.</li>
+          <li><strong>State Biopsy</strong> creates a debug snapshot for troubleshooting.</li>
+          <li><strong>Ask AI Payload</strong> builds a local PDF/Markdown/JSON packet. It does not call AI.</li>
+        </ul>
+        <p><strong>Privacy:</strong> PDFs and notes are processed locally in your browser. This CDN build loads PDF.js/jsPDF/DOCX helper libraries from the internet, so use redacted/test material unless you later use a fully vendored local build.</p>
+        <p><strong>Storage note:</strong> image captures are large. Use <strong>Save Project JSON</strong> in a dedicated folder frequently. The project file is the reloadable, portable source of truth.</p>
+      </section>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script type="module">
+    import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.0.227/build/pdf.mjs';
+    // Pin PDF.js instead of using @latest, and give PDF.js the extra assets it needs
+    // for scanned/legal PDFs that use JBIG2, JPEG2000, CMaps, or embedded/base fonts.
+    // Without wasmUrl especially, some PDFs render as blank/white even though their text layer exists.
+    const PDFJS_VERSION_PIN = '6.0.227';
+    const PDFJS_BASE = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION_PIN}/`;
+    const PDFJS_WORKER_SRC = `${PDFJS_BASE}build/pdf.worker.mjs`;
+    const PDF_LOAD_OPTIONS = {
+      cMapUrl: `${PDFJS_BASE}cmaps/`,
+      cMapPacked: true,
+      standardFontDataUrl: `${PDFJS_BASE}standard_fonts/`,
+      wasmUrl: `${PDFJS_BASE}wasm/`,
+      useSystemFonts: true,
+      isEvalSupported: false,
+      enableXfa: true
+    };
+    pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_SRC;
+
+    const PROJECT_FILE = 'briefcatcher_project.json';
+    const NOTES_FILE = PROJECT_FILE;
+    const LOCAL_KEY = 'briefcatcher_v3_project_marker';
+    const DB_NAME = 'briefcatcher_v2'; // keep v2 database name so v3 sees your existing local memory
+    const DB_STORE = 'store';
+
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      openFilesBtn: $('openFilesBtn'), chooseFolderBtn: $('chooseFolderBtn'), fileInput: $('fileInput'),
+      saveBtn: $('saveBtn'), exportBtn: $('exportBtn'), importBtn: $('importBtn'), importInput: $('importInput'), mdBtn: $('mdBtn'),
+      helpBtn: $('helpBtn'), helpModal: $('helpModal'), closeHelpBtn: $('closeHelpBtn'), status: $('status'), docxBtn: $('docxBtn'),
+      main: $('main'), sidebar: $('leftPane'), viewerWrap: $('viewerWrap'), rightPane: $('rightPane'),
+      stateBiopsyBtn: $('stateBiopsyBtn'), biopsyModal: $('biopsyModal'), closeBiopsyBtn: $('closeBiopsyBtn'), refreshBiopsyBtn: $('refreshBiopsyBtn'),
+      copyBiopsyBtn: $('copyBiopsyBtn'), downloadBiopsyBtn: $('downloadBiopsyBtn'), biopsyOutput: $('biopsyOutput'), biopsyIncludeImages: $('biopsyIncludeImages'),
+      docList: $('docList'), docSortBtn: $('docSortBtn'), pdfStage: $('pdfStage'), prevPageBtn: $('prevPageBtn'), nextPageBtn: $('nextPageBtn'),
+      stagePadInput: $('stagePadInput'), rightPaneWidthInput: $('rightPaneWidthInput'), toggleLeftPaneBtn: $('toggleLeftPaneBtn'), toggleRightPaneBtn: $('toggleRightPaneBtn'), resetLayoutBtn: $('resetLayoutBtn'),
+      pageInput: $('pageInput'), pageCount: $('pageCount'), scaleInput: $('scaleInput'), rotateLeftBtn: $('rotateLeftBtn'), rotateRightBtn: $('rotateRightBtn'), rotationLabel: $('rotationLabel'), captureModeBtn: $('captureModeBtn'), captureHint: $('captureHint'),
+      notebookTab: $('notebookTab'), aiTab: $('aiTab'), notebookHeaderBlock: $('notebookHeaderBlock'), aiHeaderBlock: $('aiHeaderBlock'),
+      notebookSub: $('notebookSub'), noteSearch: $('noteSearch'), clearSearchBtn: $('clearSearchBtn'), notebookActions: $('notebookActions'),
+      showAllBtn: $('showAllBtn'), showDocBtn: $('showDocBtn'), noteSortBtn: $('noteSortBtn'), cards: $('cards'), payloadPane: $('payloadPane'),
+      payloadScope: $('payloadScope'), payloadFormat: $('payloadFormat'), includeImages: $('includeImages'), aiQuestion: $('aiQuestion'),
+      buildPayloadBtn: $('buildPayloadBtn'), copyPayloadBtn: $('copyPayloadBtn'), payloadOutput: $('payloadOutput'), toast: $('toast'), scanReport: $('scanReport')
+    };
+
+    function loadUiPrefs() {
+      const fallback = { stagePad: 24, rightPaneWidth: 520, leftVisible: true, rightVisible: true };
+      try {
+        const parsed = JSON.parse(localStorage.getItem('briefcatcher_v3_ui') || '{}');
+        return { ...fallback, ...parsed };
+      } catch {
+        return fallback;
+      }
+    }
+    function saveUiPrefs() {
+      try { localStorage.setItem('briefcatcher_v3_ui', JSON.stringify(state.layout)); } catch {}
+    }
+    function applyLayout() {
+      const ui = state.layout || loadUiPrefs();
+      els.sidebar.style.display = ui.leftVisible ? '' : 'none';
+      els.rightPane.style.display = ui.rightVisible ? '' : 'none';
+      const cols = [];
+      if (ui.leftVisible) cols.push('300px');
+      cols.push('minmax(420px, 1fr)');
+      if (ui.rightVisible) cols.push(`${Math.max(360, Number(ui.rightPaneWidth) || 520)}px`);
+      els.main.style.gridTemplateColumns = cols.join(' ');
+      const pad = Math.max(0, Math.min(72, Number(ui.stagePad) || 24));
+      els.pdfStage.style.padding = `${pad}px`;
+      if (els.stagePadInput) els.stagePadInput.value = String(pad);
+      if (els.rightPaneWidthInput) els.rightPaneWidthInput.value = String(Math.max(360, Number(ui.rightPaneWidth) || 520));
+      if (els.toggleLeftPaneBtn) els.toggleLeftPaneBtn.textContent = ui.leftVisible ? 'Docs: ON' : 'Docs: OFF';
+      if (els.toggleRightPaneBtn) els.toggleRightPaneBtn.textContent = ui.rightVisible ? 'Notes: ON' : 'Notes: OFF';
+    }
+    function updateLayout(partial) {
+      state.layout = { ...state.layout, ...partial };
+      applyLayout();
+      saveUiPrefs();
+    }
+
+    function resetLayout() {
+      state.layout = { stagePad: 24, rightPaneWidth: 520, leftVisible: true, rightVisible: true };
+      applyLayout();
+      saveUiPrefs();
+      scheduleSave();
+      toast('Layout reset.');
+    }
+    function setScaleInputValue(value) {
+      const s = String(Number(value) || 1.25);
+      if ([...els.scaleInput.options].some(o => o.value === s)) els.scaleInput.value = s;
+      else els.scaleInput.value = '1.25';
+      state.currentScale = Number(els.scaleInput.value) || 1.25;
+    }
+    function currentDocIdentity() {
+      const d = currentDoc();
+      return d ? { key: d.key, name: d.name, path: d.path || d.name, size: d.size || 0, lastModified: d.lastModified || 0 } : null;
+    }
+    function syncWorkspaceState() {
+      state.notes.version = 3.6;
+      state.notes.app = 'BriefCatcher';
+      state.notes.mode = 'project-folder-cut-capture';
+      state.notes.workspace ||= {};
+      const existingIdentity = state.notes.workspace.currentDocIdentity || null;
+      state.notes.workspace = {
+        appVersion: '3.6',
+        updatedAt: new Date().toISOString(),
+        projectFile: PROJECT_FILE,
+        projectPlaceholder: 'Keep this JSON file with the PDFs in a dedicated BriefCatcher folder. It stores notes, capture images, source mapping, and last-view state.',
+        currentKey: state.currentKey,
+        currentDocIdentity: currentDocIdentity() || existingIdentity,
+        currentPage: state.currentPage || 1,
+        currentScale: Number(state.currentScale || els.scaleInput?.value || 1.25),
+        currentRotation: Number(state.currentRotation || 0),
+        activeCaptureId: state.activeCaptureId || null,
+        viewMode: state.viewMode || 'all',
+        docSort: state.docSort || 'name',
+        noteSort: state.noteSort || 'recent',
+        activeTab: state.activeTab || 'notebook',
+        layout: state.layout || loadUiPrefs(),
+        folderMode: !!state.directoryHandle,
+        pdfCountAtSave: state.docs.size,
+        captureCountAtSave: allCaptures().length
+      };
+      state.notes.updatedAt = state.notes.workspace.updatedAt;
+      return state.notes.workspace;
+    }
+    function applyWorkspaceState() {
+      const ws = state.notes.workspace || {};
+      if (ws.layout) {
+        state.layout = { ...loadUiPrefs(), ...ws.layout };
+        applyLayout();
+      }
+      if (ws.currentScale) setScaleInputValue(ws.currentScale);
+      if (ws.currentRotation !== undefined && ws.currentRotation !== null) {
+        state.currentRotation = Number(ws.currentRotation) || 0;
+        updateRotationLabel();
+      }
+      if (ws.viewMode) state.viewMode = ws.viewMode;
+      if (ws.docSort) { state.docSort = ws.docSort; updateDocSortBtn(); }
+      if (ws.noteSort) { state.noteSort = ws.noteSort; updateNoteSortBtn(); }
+      if (ws.activeTab) switchTab(ws.activeTab);
+      if (ws.activeCaptureId) state.activeCaptureId = ws.activeCaptureId;
+    }
+    function findWorkspaceDocKey() {
+      const ws = state.notes.workspace || {};
+      if (ws.currentKey && state.docs.has(ws.currentKey)) return ws.currentKey;
+      const id = ws.currentDocIdentity || {};
+      const docs = [...state.docs.values()];
+      let match = docs.find(d => (d.path || d.name) === id.path && (d.size || 0) === (id.size || 0) && (d.lastModified || 0) === (id.lastModified || 0));
+      if (match) return match.key;
+      match = docs.find(d => d.name === id.name && (d.size || 0) === (id.size || 0));
+      if (match) return match.key;
+      match = docs.find(d => (d.path || d.name) === id.path || d.name === id.name);
+      return match?.key || null;
+    }
+    async function restoreWorkspaceAfterDocsLoad(force = false) {
+      applyWorkspaceState();
+      const key = findWorkspaceDocKey();
+      if (!key || !state.docs.has(key)) {
+        renderScanReport();
+        return false;
+      }
+      if (force || !state.currentKey || state.currentKey !== key) await loadDocument(key);
+      const ws = state.notes.workspace || {};
+      if (ws.currentPage && state.currentPdf) await renderPage(Number(ws.currentPage) || 1);
+      if (ws.activeCaptureId) state.activeCaptureId = ws.activeCaptureId;
+      renderCards();
+      drawSavedBoxes(els.pdfStage.querySelector('.savedLayer'));
+      return true;
+    }
+
+    const DEBUG_LOG = [];
+    function debugStringify(x) {
+      if (x instanceof Error) return { name: x.name, message: x.message, stack: x.stack };
+      if (x && typeof x === 'object') {
+        try { return JSON.parse(JSON.stringify(x)); }
+        catch { return Object.prototype.toString.call(x); }
+      }
+      return x;
+    }
+    function debugLog(type, detail = null) {
+      DEBUG_LOG.push({ at: new Date().toISOString(), type, detail: debugStringify(detail) });
+      if (DEBUG_LOG.length > 120) DEBUG_LOG.splice(0, DEBUG_LOG.length - 120);
+    }
+    const _consoleWarn = console.warn.bind(console);
+    const _consoleError = console.error.bind(console);
+    const EARLY_SCAN_MESSAGES = [];
+    console.warn = (...args) => {
+      debugLog('console.warn', args);
+      const msg = args.map(a => typeof a === 'string' ? a : JSON.stringify(debugStringify(a))).join(' ');
+      if (/JBig2|jbig2|wasmUrl|wasm|Dependent image isn't ready|standardFont|CMap/i.test(msg)) {
+        EARLY_SCAN_MESSAGES.push({ at: new Date().toISOString(), type: 'pdfjs.decoder.warning', message: msg.slice(0, 500) });
+      }
+      _consoleWarn(...args);
+    };
+    console.error = (...args) => { debugLog('console.error', args); _consoleError(...args); };
+    window.addEventListener('error', (e) => debugLog('window.error', { message: e.message, filename: e.filename, lineno: e.lineno, colno: e.colno, error: debugStringify(e.error) }));
+    window.addEventListener('unhandledrejection', (e) => debugLog('unhandledrejection', debugStringify(e.reason)));
+
+    const state = {
+      notes: { version: 3, app: 'BriefCatcher', mode: 'cut-capture', updatedAt: new Date().toISOString(), documents: {} },
+      docs: new Map(),
+      currentKey: null,
+      currentPdf: null,
+      currentPage: 1,
+      currentScale: 1.25,
+      currentRotation: 0,
+      currentRenderTask: null,
+      directoryHandle: null,
+      activeCaptureId: null,
+      viewMode: 'all',
+      docSort: 'name',
+      noteSort: 'recent',
+      activeTab: 'notebook',
+      captureEnabled: true,
+      saveTimer: null,
+      scanMessages: [],
+      drag: null,
+      lastBiopsyAt: null,
+      layout: loadUiPrefs()
+    };
+
+    function setStatus(msg) { els.status.textContent = msg; }
+    function toast(msg, ms = 2600) {
+      els.toast.textContent = msg;
+      els.toast.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => els.toast.classList.remove('show'), ms);
+    }
+    function uid() { return 'c_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+    function fmtBytes(bytes) {
+      if (!bytes && bytes !== 0) return '';
+      const units = ['B','KB','MB','GB']; let n = bytes, i = 0;
+      while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+      return `${n.toFixed(i ? 1 : 0)} ${units[i]}`;
+    }
+    function docKeyFromFile(file) { return `${file.name}::${file.size || 0}::${file.lastModified || 0}`; }
+    function currentDoc() { return state.currentKey ? state.docs.get(state.currentKey) : null; }
+    function normalizeDoc(docNote) {
+      if (!docNote.captures && docNote.highlights) {
+        docNote.captures = (docNote.highlights || []).map(h => ({
+          id: h.id || uid(), page: h.page || 1, imageDataUrl: '', rect: firstRectToBox(h.rects || []),
+          note: h.note || h.text || '', tags: h.tags || '', sourceText: h.text || '',
+          createdAt: h.createdAt || new Date().toISOString(), updatedAt: h.updatedAt || h.createdAt || new Date().toISOString(), migratedFromHighlight: true
+        }));
+        delete docNote.highlights;
+      }
+      docNote.captures ||= [];
+      for (const c of docNote.captures) { if (c.rotation === undefined || c.rotation === null) c.rotation = 0; if (c.eventAt === undefined) c.eventAt = ''; }
+      if (!docNote.reviewStatus) docNote.reviewStatus = 'not_seen';
+      if (!('dateStart' in docNote)) docNote.dateStart = '';
+      if (!('dateEnd' in docNote)) docNote.dateEnd = '';
+      return docNote;
+    }
+    function firstRectToBox(rects) {
+      if (!rects.length) return null;
+      const left = Math.min(...rects.map(r => r.left));
+      const top = Math.min(...rects.map(r => r.top));
+      const right = Math.max(...rects.map(r => r.left + r.width));
+      const bottom = Math.max(...rects.map(r => r.top + r.height));
+      return { left, top, width: right - left, height: bottom - top };
+    }
+    function ensureDocNote(doc) {
+      if (!state.notes.documents[doc.key]) {
+        state.notes.documents[doc.key] = {
+          key: doc.key,
+          fileName: doc.name,
+          path: doc.path || doc.name,
+          size: doc.size || 0,
+          lastModified: doc.lastModified || 0,
+          addedAt: new Date().toISOString(),
+          captures: []
+        };
+      }
+      return normalizeDoc(state.notes.documents[doc.key]);
+    }
+    function currentDocNote() { const d = currentDoc(); return d ? ensureDocNote(d) : null; }
+    function allCaptures() {
+      return Object.values(state.notes.documents || {}).flatMap(doc => {
+        const nd = normalizeDoc(doc);
+        return (nd.captures || []).map(c => ({...c, fileName: nd.fileName, path: nd.path || nd.fileName, docKey: nd.key, docDateStart: nd.dateStart || '', docDateEnd: nd.dateEnd || ''}));
+      });
+    }
+
+    async function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return resolve(null);
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(DB_STORE);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbGet(key) {
+      const db = await openDB(); if (!db) return null;
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readonly');
+        const req = tx.objectStore(DB_STORE).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbSet(key, value) {
+      const db = await openDB(); if (!db) return;
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(value, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+    async function scheduleSave() {
+      syncWorkspaceState();
+      state.notes.updatedAt = new Date().toISOString();
+      localStorage.setItem(LOCAL_KEY, JSON.stringify({ updatedAt: state.notes.updatedAt, projectFile: PROJECT_FILE }));
+      clearTimeout(state.saveTimer);
+      state.saveTimer = setTimeout(() => setStatus('Autosaved to browser database. Use Save/Export for portable backup.'), 250);
+      try { await idbSet('notes', state.notes); } catch (e) { console.warn('IndexedDB autosave failed', e); }
+    }
+    async function loadStoredNotes() {
+      try {
+        const stored = await idbGet('notes');
+        if (stored && stored.documents) {
+          state.notes = stored;
+          state.notes.version = 3.6; state.notes.mode = 'project-folder-cut-capture';
+          for (const doc of Object.values(state.notes.documents || {})) normalizeDoc(doc);
+          applyWorkspaceState();
+        }
+      } catch (e) { console.warn('Could not load local notes', e); }
+    }
+    async function tryRestoreFolder() {
+      try {
+        const handle = await idbGet('directoryHandle');
+        if (!handle || !handle.queryPermission) return;
+        const perm = await handle.queryPermission({ mode: 'readwrite' });
+        if (perm === 'granted') {
+          state.directoryHandle = handle;
+          await loadFolderFromHandle(handle, false);
+          toast('Restored previously allowed folder.');
+        }
+      } catch (e) { console.warn('Folder restore skipped', e); }
+    }
+
+    async function addFiles(files) {
+      for (const file of files) {
+        if (!file || !/\.pdf$/i.test(file.name)) continue;
+        const key = docKeyFromFile(file);
+        const doc = { key, name: file.name, path: file.name, size: file.size, lastModified: file.lastModified, file };
+        state.docs.set(key, doc);
+        ensureDocNote(doc);
+      }
+      renderDocList();
+      await scheduleSave();
+      if (!state.currentKey && state.docs.size) await loadDocument([...state.docs.keys()][0]);
+    }
+    async function loadFolderFromHandle(dirHandle, saveHandle = true) {
+      state.directoryHandle = dirHandle;
+      state.scanMessages = [];
+      if (saveHandle) await idbSet('directoryHandle', dirHandle);
+      state.docs.clear();
+      let count = 0;
+      const seen = new Set();
+      async function walkDirectory(handle, prefix = '') {
+        for await (const [name, child] of handle.entries()) {
+          const relPath = prefix ? `${prefix}/${name}` : name;
+          try {
+            if (child.kind === 'directory') {
+              await walkDirectory(child, relPath);
+              continue;
+            }
+            if (child.kind !== 'file') continue;
+            if (!/\.pdf$/i.test(name)) continue;
+            const file = await child.getFile();
+            const key = docKeyFromFile(file);
+            const uniqueKey = seen.has(key) ? `${key}::${relPath}` : key;
+            seen.add(key);
+            const doc = { key: uniqueKey, name: file.name, path: relPath, size: file.size, lastModified: file.lastModified, file, handle: child };
+            state.docs.set(uniqueKey, doc);
+            ensureDocNote(doc);
+            count++;
+          } catch (e) {
+            state.scanMessages.push(`Skipped ${relPath}: ${e.message || e}`);
+          }
+        }
+      }
+      await walkDirectory(dirHandle);
+      if (!count) state.scanMessages.push('No PDF files found. Folder scan includes subfolders, but only files ending in .pdf are listed.');
+      await loadNotesFromFolderIfPresent();
+      renderDocList(); renderCards(); renderScanReport();
+      const restored = await restoreWorkspaceAfterDocsLoad(true);
+      if (count && !restored && !state.currentKey) await loadDocument([...state.docs.keys()][0]);
+      setStatus(`Folder loaded: ${count} PDF${count === 1 ? '' : 's'} including subfolders. ${restored ? 'Project state restored.' : 'Click Save Project JSON to create/update the project file.'}`);
+    }
+    async function loadNotesFromFolderIfPresent() {
+      if (!state.directoryHandle) return;
+      let foundProject = false;
+      for (const candidate of [PROJECT_FILE, 'briefcatcher_notes_v3.json', 'briefcatcher_notes_v2.json', 'briefcatcher_notes.json']) {
+        try {
+          const noteHandle = await state.directoryHandle.getFileHandle(candidate, { create: false });
+          const file = await noteHandle.getFile();
+          const parsed = JSON.parse(await file.text());
+          if (parsed && parsed.documents) {
+            state.notes = parsed;
+            state.notes.version = 3.6;
+            state.notes.mode = 'project-folder-cut-capture';
+            for (const doc of Object.values(state.notes.documents || {})) normalizeDoc(doc);
+            applyWorkspaceState();
+            foundProject = true;
+            await scheduleSave();
+            toast(`Loaded ${candidate} from folder.`);
+            return;
+          }
+        } catch (e) {}
+      }
+      if (!foundProject) {
+        state.notes.workspace ||= {};
+        state.notes.workspace.projectPlaceholder = `No ${PROJECT_FILE} was found in this folder yet. Click Save Project JSON to create it.`;
+        state.scanMessages.push(`No ${PROJECT_FILE} found yet. Save Project JSON will create a reloadable placeholder/project file in this folder.`);
+      }
+    }
+
+    async function loadDocument(key) {
+      const doc = state.docs.get(key);
+      if (!doc) return;
+      state.currentKey = key;
+      const ws = state.notes.workspace || {};
+      const restoringThisDoc = key === findWorkspaceDocKey();
+      state.currentPage = restoringThisDoc ? Math.max(1, Number(ws.currentPage || 1)) : 1;
+      state.currentRotation = restoringThisDoc ? Number(ws.currentRotation ?? ensureDocNote(doc).rotation ?? 0) : Number(ensureDocNote(doc).rotation || 0);
+      if (restoringThisDoc && ws.currentScale) setScaleInputValue(ws.currentScale);
+      updateRotationLabel();
+      state.activeCaptureId = null;
+      ensureDocNote(doc);
+      renderDocList(); renderCards();
+      els.notebookSub.textContent = `${doc.name} — ${(ensureDocNote(doc).captures || []).length} capture(s)`;
+      setStatus(`Loading ${doc.name}...`);
+      try {
+        const freshFile = doc.handle ? await doc.handle.getFile() : doc.file;
+        const data = await freshFile.arrayBuffer();
+        if (state.currentRenderTask) { try { state.currentRenderTask.cancel(); } catch {} }
+        state.currentPdf = await pdfjsLib.getDocument({ data, ...PDF_LOAD_OPTIONS }).promise;
+        els.pageCount.textContent = String(state.currentPdf.numPages);
+        els.pageInput.value = '1';
+        await renderPage(state.currentPage || 1);
+        setStatus(`Loaded ${doc.name}. Drag a region to capture.`);
+      } catch (err) {
+        console.error(err);
+        toast(`Could not load PDF: ${err.message || err}`);
+        setStatus(`Error loading ${doc.name}.`);
+      }
+    }
+    async function renderPage(num) {
+      if (!state.currentPdf) return;
+      num = Math.max(1, Math.min(num, state.currentPdf.numPages));
+      state.currentPage = num;
+      els.pageInput.value = String(num);
+      els.prevPageBtn.disabled = num <= 1;
+      els.nextPageBtn.disabled = num >= state.currentPdf.numPages;
+      state.currentScale = Number(els.scaleInput.value) || 1.25;
+      updateRotationLabel();
+      if (state.currentRenderTask) { try { state.currentRenderTask.cancel(); } catch {} }
+      els.pdfStage.innerHTML = '';
+      const wrap = document.createElement('div');
+      wrap.className = 'pageCanvasWrap';
+      wrap.dataset.page = String(num);
+      const canvas = document.createElement('canvas');
+      canvas.className = 'pdfCanvas';
+      const savedLayer = document.createElement('div'); savedLayer.className = 'savedLayer';
+      const captureLayer = document.createElement('div'); captureLayer.className = 'captureLayer';
+      wrap.append(canvas, savedLayer, captureLayer);
+      els.pdfStage.appendChild(wrap);
+      attachCaptureEvents(captureLayer, wrap, canvas);
+
+      const page = await state.currentPdf.getPage(num);
+      const viewport = page.getViewport({ scale: state.currentScale, rotation: state.currentRotation });
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      canvas.style.width = `${Math.floor(viewport.width)}px`;
+      canvas.style.height = `${Math.floor(viewport.height)}px`;
+      wrap.style.width = `${Math.floor(viewport.width)}px`;
+      wrap.style.height = `${Math.floor(viewport.height)}px`;
+      const ctx = canvas.getContext('2d', { alpha: false });
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      state.currentRenderTask = page.render({ canvasContext: ctx, viewport });
+      await state.currentRenderTask.promise.catch(err => {
+        if (err?.name !== 'RenderingCancelledException') throw err;
+      });
+      drawSavedBoxes(savedLayer);
+      setStatus(`Page ${num} rendered. Drag to cut/capture.`);
+      scheduleSave();
+    }
+
+    function attachCaptureEvents(layer, wrap, canvas) {
+      layer.addEventListener('pointerdown', (e) => {
+        if (!state.captureEnabled || !currentDoc()) return;
+        e.preventDefault();
+        layer.setPointerCapture(e.pointerId);
+        const p = pointerToWrap(e, wrap);
+        const rubber = document.createElement('div');
+        rubber.className = 'rubberBox';
+        layer.appendChild(rubber);
+        state.drag = { pointerId: e.pointerId, startX: p.x, startY: p.y, x: p.x, y: p.y, rubber, wrap, canvas };
+        updateRubberBox();
+      });
+      layer.addEventListener('pointermove', (e) => {
+        if (!state.drag || state.drag.pointerId !== e.pointerId) return;
+        const p = pointerToWrap(e, wrap);
+        state.drag.x = p.x; state.drag.y = p.y;
+        updateRubberBox();
+      });
+      layer.addEventListener('pointerup', async (e) => finishCapture(e, false));
+      layer.addEventListener('pointercancel', async (e) => finishCapture(e, true));
+    }
+    function pointerToWrap(e, wrap) {
+      const r = wrap.getBoundingClientRect();
+      return { x: Math.max(0, Math.min(r.width, e.clientX - r.left)), y: Math.max(0, Math.min(r.height, e.clientY - r.top)), width: r.width, height: r.height };
+    }
+    function getDragBox() {
+      const d = state.drag;
+      if (!d) return null;
+      const left = Math.min(d.startX, d.x), top = Math.min(d.startY, d.y);
+      const width = Math.abs(d.x - d.startX), height = Math.abs(d.y - d.startY);
+      return { left, top, width, height };
+    }
+    function updateRubberBox() {
+      const d = state.drag, b = getDragBox();
+      if (!d || !b) return;
+      Object.assign(d.rubber.style, { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` });
+    }
+    async function finishCapture(e, cancelled) {
+      const d = state.drag;
+      if (!d || d.pointerId !== e.pointerId) return;
+      try { e.currentTarget.releasePointerCapture(e.pointerId); } catch {}
+      const b = getDragBox();
+      d.rubber.remove();
+      state.drag = null;
+      if (cancelled || !b || b.width < 12 || b.height < 12) return;
+      addCaptureFromBox(b, d.wrap, d.canvas);
+    }
+    function addCaptureFromBox(box, wrap, canvas) {
+      const doc = currentDoc();
+      const docNote = currentDocNote();
+      if (!doc || !docNote) return toast('Open a PDF first.');
+      const wrapRect = wrap.getBoundingClientRect();
+      const scaleX = canvas.width / wrapRect.width;
+      const scaleY = canvas.height / wrapRect.height;
+      const sx = Math.max(0, Math.round(box.left * scaleX));
+      const sy = Math.max(0, Math.round(box.top * scaleY));
+      const sw = Math.min(canvas.width - sx, Math.round(box.width * scaleX));
+      const sh = Math.min(canvas.height - sy, Math.round(box.height * scaleY));
+      if (sw < 8 || sh < 8) return toast('Capture area too small.');
+      const temp = document.createElement('canvas');
+      temp.width = sw; temp.height = sh;
+      const ctx = temp.getContext('2d');
+      ctx.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+      const imageDataUrl = temp.toDataURL('image/png');
+      const cap = {
+        id: uid(),
+        page: state.currentPage,
+        rotation: state.currentRotation,
+        imageDataUrl,
+        imageWidth: sw,
+        imageHeight: sh,
+        rect: { left: box.left / wrapRect.width, top: box.top / wrapRect.height, width: box.width / wrapRect.width, height: box.height / wrapRect.height },
+        note: '',
+        tags: '',
+        eventAt: '',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      docNote.captures.unshift(cap);
+      state.activeCaptureId = cap.id;
+      scheduleSave();
+      renderCards();
+      drawSavedBoxes(els.pdfStage.querySelector('.savedLayer'));
+      const ta = document.querySelector(`[data-card-id="${CSS.escape(cap.id)}"] textarea`);
+      if (ta) ta.focus();
+      toast('Capture clipped. Add note below it.');
+    }
+    function drawSavedBoxes(layer) {
+      if (!layer) return;
+      layer.innerHTML = '';
+      const docNote = currentDocNote();
+      if (!docNote) return;
+      const pageCaps = (docNote.captures || []).filter(c => c.page === state.currentPage && (c.rotation || 0) === state.currentRotation && c.rect);
+      for (const c of pageCaps) {
+        const div = document.createElement('div');
+        div.className = `savedBox ${c.id === state.activeCaptureId ? 'active' : ''}`;
+        div.dataset.id = c.id;
+        div.style.left = `${c.rect.left * 100}%`;
+        div.style.top = `${c.rect.top * 100}%`;
+        div.style.width = `${c.rect.width * 100}%`;
+        div.style.height = `${c.rect.height * 100}%`;
+        layer.appendChild(div);
+      }
+    }
+
+    const STATUS_LABELS = { not_seen: 'Not seen', reviewing: 'Reviewing', reviewed: 'Reviewed' };
+    function docSortDate(doc) {
+      const nd = ensureDocNote(doc);
+      return nd.dateStart || nd.dateEnd || '';
+    }
+    function docDateText(nd) {
+      const s = nd.dateStart || '';
+      const e = nd.dateEnd || '';
+      if (s && e) return s === e ? s : `${s} → ${e}`;
+      if (s) return `from ${s}`;
+      if (e) return `to ${e}`;
+      return '';
+    }
+    function sortedDocs() {
+      const docs = [...state.docs.values()];
+      if (state.docSort === 'chrono') {
+        return docs.sort((a, b) => {
+          const da = docSortDate(a), db = docSortDate(b);
+          if (da && db) return da.localeCompare(db) || a.name.localeCompare(b.name);
+          if (da && !db) return -1;
+          if (!da && db) return 1;
+          return a.name.localeCompare(b.name);
+        });
+      }
+      return docs.sort((a, b) => a.name.localeCompare(b.name));
+    }
+    function updateDocSortBtn() {
+      if (!els.docSortBtn) return;
+      els.docSortBtn.textContent = state.docSort === 'chrono' ? 'Sort: Date (chronological)' : 'Sort: Name';
+    }
+    function setDocStatus(key, status) {
+      const doc = state.docs.get(key);
+      if (!doc) return;
+      const nd = ensureDocNote(doc);
+      nd.reviewStatus = status;
+      nd.updatedAt = new Date().toISOString();
+      scheduleSave();
+      renderDocList();
+    }
+    function setDocDate(key, which, value) {
+      const doc = state.docs.get(key);
+      if (!doc) return;
+      const nd = ensureDocNote(doc);
+      if (which === 'start') nd.dateStart = value || '';
+      else nd.dateEnd = value || '';
+      nd.updatedAt = new Date().toISOString();
+      scheduleSave();
+      // No renderDocList() here on purpose: re-rendering would destroy the
+      // <input type="date"> being edited and drop focus mid-entry (the year is
+      // the last segment, so the first year digit fires `change`). The date
+      // summary and chronological order refresh on blur instead — see below.
+    }
+    function renderDocList() {
+      const docs = sortedDocs();
+      updateDocSortBtn();
+      els.docList.innerHTML = '';
+      if (!docs.length) {
+        els.docList.innerHTML = '<div class="small" style="padding:10px;">No PDFs loaded yet.</div>';
+        return;
+      }
+      for (const doc of docs) {
+        const noteDoc = ensureDocNote(doc);
+        const status = noteDoc.reviewStatus || 'not_seen';
+        const div = document.createElement('div');
+        div.className = `docItem status-${status} ${doc.key === state.currentKey ? 'active' : ''}`;
+        const dateText = docDateText(noteDoc);
+        const dateMeta = dateText ? `<span class="docDate">${escapeHtml(dateText)}</span>` : '';
+        div.innerHTML = `
+          <div class="docName" title="${escapeHtml(doc.path || doc.name)}">${escapeHtml(doc.path || doc.name)}</div>
+          <div class="docMeta"><span>${fmtBytes(doc.size)}</span><span>${(noteDoc.captures || []).length} captures</span>${dateMeta}</div>
+          <div class="statusBtns" data-noload="1">
+            <button type="button" data-status="not_seen" class="${status === 'not_seen' ? 'sel sel-not_seen' : ''}">${STATUS_LABELS.not_seen}</button>
+            <button type="button" data-status="reviewing" class="${status === 'reviewing' ? 'sel sel-reviewing' : ''}">${STATUS_LABELS.reviewing}</button>
+            <button type="button" data-status="reviewed" class="${status === 'reviewed' ? 'sel sel-reviewed' : ''}">${STATUS_LABELS.reviewed}</button>
+          </div>
+          <div class="dateRow" data-noload="1">
+            <label>From<input type="date" data-date="start" value="${escapeHtml(noteDoc.dateStart || '')}" /></label>
+            <label>To<input type="date" data-date="end" value="${escapeHtml(noteDoc.dateEnd || '')}" /></label>
+          </div>
+        `;
+        div.addEventListener('click', (e) => {
+          const statusBtn = e.target.closest('[data-status]');
+          if (statusBtn) { e.stopPropagation(); setDocStatus(doc.key, statusBtn.dataset.status); return; }
+          if (e.target.closest('[data-noload]')) return;
+          loadDocument(doc.key);
+        });
+        const refreshDateSummary = () => {
+          const meta = div.querySelector('.docMeta');
+          let dateEl = meta.querySelector('.docDate');
+          const txt = docDateText(ensureDocNote(doc));
+          if (txt) {
+            if (!dateEl) { dateEl = document.createElement('span'); dateEl.className = 'docDate'; meta.appendChild(dateEl); }
+            dateEl.textContent = txt;
+          } else if (dateEl) {
+            dateEl.remove();
+          }
+        };
+        div.querySelectorAll('input[data-date]').forEach(inp => {
+          inp.addEventListener('click', (e) => e.stopPropagation());
+          inp.addEventListener('change', (e) => setDocDate(doc.key, e.target.dataset.date, e.target.value));
+          inp.addEventListener('blur', (e) => {
+            // If focus is moving to another control inside the list (the other
+            // date field, a status button, another item), don't rebuild — that
+            // would tear down the element they're about to use. Just refresh
+            // this item's date text. A full re-render (to apply chronological
+            // order) only happens once focus leaves the list entirely.
+            const next = e.relatedTarget;
+            if (next && els.docList.contains(next)) { refreshDateSummary(); return; }
+            if (state.docSort === 'chrono') renderDocList();
+            else refreshDateSummary();
+          });
+        });
+        els.docList.appendChild(div);
+      }
+    }
+    function renderCards() {
+      const q = els.noteSearch.value.trim();
+      updateNoteSortBtn();
+      let rows = allCaptures();
+      if (state.viewMode === 'doc' && state.currentKey) rows = rows.filter(c => c.docKey === state.currentKey);
+      rows = rankCaptures(rows, q);
+      els.cards.innerHTML = '';
+      const doc = currentDoc();
+      const countForDoc = doc ? ((currentDocNote()?.captures || []).length) : 0;
+      els.notebookSub.textContent = doc ? `${doc.name} — ${countForDoc} capture(s)` : `${allCaptures().length} total capture(s)`;
+      if (!rows.length) {
+        els.cards.innerHTML = `<div class="emptyState" style="margin:0; padding:16px;"><h1>No captures in this feed</h1><p>Drag a rectangle over the PDF to capture it, switch to All Captures, or clear the search.</p></div>`;
+        return;
+      }
+      for (const c of rows) {
+        const card = document.createElement('div');
+        card.className = `card ${c.id === state.activeCaptureId ? 'activeCard' : ''}`;
+        card.dataset.cardId = c.id;
+        const imageBlock = c.imageDataUrl
+          ? `<img class="clipImage" src="${c.imageDataUrl}" alt="Capture from page ${c.page}" />`
+          : `<div class="erasedClip">Capture image erased. Note and source page are preserved.${c.sourceText ? '<br><br>Migrated text: ' + escapeHtml(c.sourceText).slice(0, 400) : ''}</div>`;
+        const evVal = captureEventValue(c);
+        const evInherited = !c.eventAt && !!(c.docDateStart || c.docDateEnd);
+        card.innerHTML = `
+          <div class="cardTop">
+            <span class="pill">p. ${c.page}</span>
+            ${state.viewMode === 'all' ? `<span class="pill blue" title="${escapeHtml(c.path || c.fileName || '')}">${escapeHtml(shortName(c.path || c.fileName || 'PDF'))}</span>` : ''}
+            <div class="grow">${escapeHtml(c.createdAt ? new Date(c.createdAt).toLocaleString() : '')}</div>
+            <button data-act="jump">Jump</button>
+          </div>
+          <div class="clipWrap">${imageBlock}</div>
+          <div class="cardBody">
+            <textarea data-field="note" placeholder="Your note about this captured section...">${escapeHtml(c.note || '')}</textarea>
+            <div class="tagsLine"><input data-field="tags" placeholder="tags: damages, timeline, bad fact..." value="${escapeHtml(c.tags || '')}" /></div>
+            <div class="eventLine">
+              <label>Event date / time<input type="datetime-local" data-field="eventAt" value="${escapeHtml(evVal)}" /></label>
+              <span class="evHint" title="Defaulting to the date set on this PDF in the left list. Type here to give this capture its own date and time." style="${evInherited ? '' : 'display:none'}">from PDF date</span>
+            </div>
+            <div class="cardBtns">
+              <button data-act="copy">Copy note</button>
+              <button data-act="erase" class="danger">Erase image</button>
+              <button data-act="delete" class="danger">Remove card</button>
+            </div>
+          </div>
+        `;
+        card.addEventListener('input', (e) => {
+          const field = e.target?.dataset?.field;
+          if (!field) return;
+          const target = findCapture(c.docKey, c.id);
+          if (!target) return;
+          target[field] = e.target.value;
+          target.updatedAt = new Date().toISOString();
+          scheduleSave();
+        });
+        card.addEventListener('click', async (e) => {
+          const act = e.target?.dataset?.act;
+          if (!act) return;
+          if (act === 'jump') await jumpToCapture(c.docKey, c.id);
+          if (act === 'copy') copyCapture(c);
+          if (act === 'erase') eraseCaptureImage(c.docKey, c.id);
+          if (act === 'delete') deleteCapture(c.docKey, c.id);
+        });
+        const evInput = card.querySelector('input[data-field="eventAt"]');
+        if (evInput) {
+          evInput.addEventListener('input', (e) => {
+            const hint = card.querySelector('.evHint');
+            if (hint) hint.style.display = e.target.value ? 'none' : '';
+          });
+          evInput.addEventListener('blur', (e) => {
+            // Re-order the feed once the date is set, but only when chronological
+            // sort is on and focus is leaving the notebook entirely — never while
+            // moving to another field in the feed (a re-render would drop focus).
+            if (state.noteSort !== 'chrono') return;
+            const next = e.relatedTarget;
+            if (next && els.cards.contains(next)) return;
+            renderCards();
+          });
+        }
+        els.cards.appendChild(card);
+      }
+    }
+    function eventValueFrom(eventAt, dateStart, dateEnd) {
+      if (eventAt) return eventAt;                 // explicit per-capture date/time wins
+      const d = dateStart || dateEnd || '';        // otherwise inherit the PDF's date
+      return d ? `${d}T00:00` : '';
+    }
+    function captureEventValue(c) { return eventValueFrom(c.eventAt, c.docDateStart, c.docDateEnd); }
+    function fmtEventDisplay(val) {
+      if (!val) return '';
+      const dateOnly = !val.includes('T') || /T00:00(:00)?$/.test(val);
+      const d = new Date(val.length <= 10 ? `${val}T00:00` : val);
+      if (isNaN(d)) return val;
+      return dateOnly ? d.toLocaleDateString() : d.toLocaleString();
+    }
+    function recencyKey(c) { return new Date(c.updatedAt || c.createdAt || 0).getTime(); }
+    function createdKey(c) { return new Date(c.createdAt || c.updatedAt || 0).getTime(); }
+    function byEventAsc(a, b) {
+      const ea = captureEventValue(a), eb = captureEventValue(b);
+      if (ea && eb) return ea.localeCompare(eb) || createdKey(a) - createdKey(b);
+      if (ea && !eb) return -1;   // dated items first
+      if (!ea && eb) return 1;    // undated sink to the bottom
+      return createdKey(a) - createdKey(b);
+    }
+    function updateNoteSortBtn() {
+      if (!els.noteSortBtn) return;
+      els.noteSortBtn.textContent = state.noteSort === 'chrono' ? 'Sort: Time (chronological)' : 'Sort: Recent';
+    }
+    function rankCaptures(rows, q) {
+      if (!q) {
+        if (state.noteSort === 'chrono') return rows.sort(byEventAsc);
+        return rows.sort((a,b) => recencyKey(b) - recencyKey(a));
+      }
+      const scored = rows.map(c => ({ c, score: fuzzyScore(`${c.path || c.fileName || ''} page ${c.page} rotation ${c.rotation || 0} ${c.note || ''} ${c.tags || ''} ${c.sourceText || ''}`, q) }))
+        .filter(x => x.score > -9999);
+      if (state.noteSort === 'chrono') return scored.map(x => x.c).sort(byEventAsc);
+      return scored.sort((a,b) => b.score - a.score).map(x => x.c);
+    }
+    function fuzzyScore(haystack, needle) {
+      const h = haystack.toLowerCase();
+      const n = needle.toLowerCase().trim();
+      if (!n) return 1;
+      if (h.includes(n)) return 10000 - h.indexOf(n);
+      const parts = n.split(/\s+/).filter(Boolean);
+      let wordScore = 0;
+      for (const p of parts) {
+        if (h.includes(p)) wordScore += 800;
+        else wordScore += subsequenceScore(h, p);
+      }
+      const allSub = subsequenceScore(h, n.replace(/\s+/g, ''));
+      const score = wordScore + allSub * 0.35;
+      return score > 120 ? score : -10000;
+    }
+    function subsequenceScore(h, n) {
+      let pos = -1, score = 0, streak = 0;
+      for (const ch of n) {
+        const found = h.indexOf(ch, pos + 1);
+        if (found === -1) return -120;
+        streak = found === pos + 1 ? streak + 1 : 0;
+        score += 22 + streak * 8 - Math.min(12, Math.max(0, found - pos - 1) * .12);
+        pos = found;
+      }
+      return score;
+    }
+    async function jumpToCapture(docKey, id) {
+      const doc = state.docs.get(docKey);
+      const c = findCapture(docKey, id);
+      if (!doc || !c) return;
+      state.activeCaptureId = id;
+      if (state.currentKey !== docKey) await loadDocument(docKey);
+      state.currentRotation = Number(c.rotation || 0);
+      const noteDoc = currentDocNote(); if (noteDoc) noteDoc.rotation = state.currentRotation;
+      updateRotationLabel();
+      await renderPage(c.page);
+      renderCards();
+      setTimeout(() => {
+        const box = els.pdfStage.querySelector(`.savedBox[data-id="${CSS.escape(id)}"]`) || els.pdfStage.querySelector('.savedBox.active');
+        if (box) box.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+      }, 80);
+    }
+    function findCapture(docKey, id) {
+      return normalizeDoc(state.notes.documents?.[docKey] || {captures: []}).captures?.find(c => c.id === id) || null;
+    }
+    function copyCapture(c) {
+      const text = `${c.note || ''}\n\n— ${c.path || c.fileName || 'PDF'}, p. ${c.page}${c.rotation ? `, rotated ${c.rotation}°` : ''}${c.tags ? ` [${c.tags}]` : ''}`.trim();
+      navigator.clipboard?.writeText(text).then(() => toast('Copied note.')).catch(() => toast('Could not copy.'));
+    }
+    function eraseCaptureImage(docKey, id) {
+      const c = findCapture(docKey, id);
+      if (!c) return;
+      if (!c.imageDataUrl) return toast('Image is already erased.');
+      if (!confirm('Erase the captured image but keep the note, tags, page, and source box?')) return;
+      c.imageDataUrl = '';
+      c.updatedAt = new Date().toISOString();
+      scheduleSave(); renderCards();
+      toast('Capture image erased; note preserved.');
+    }
+    function deleteCapture(docKey, id) {
+      const doc = normalizeDoc(state.notes.documents?.[docKey] || {captures: []});
+      const c = doc.captures.find(x => x.id === id);
+      const preview = (c?.note || c?.tags || `page ${c?.page || ''}`).slice(0, 70);
+      if (!confirm(`Remove this capture card?\n\n${preview}${preview.length >= 70 ? '...' : ''}`)) return;
+      doc.captures = doc.captures.filter(x => x.id !== id);
+      if (state.activeCaptureId === id) state.activeCaptureId = null;
+      scheduleSave(); renderCards(); renderDocList(); drawSavedBoxes(els.pdfStage.querySelector('.savedLayer'));
+    }
+
+    async function saveNotes() {
+      await scheduleSave();
+      if (state.directoryHandle) {
+        try {
+          const perm = await state.directoryHandle.requestPermission?.({ mode: 'readwrite' });
+          if (perm && perm !== 'granted') throw new Error('Folder write permission was not granted.');
+          const handle = await state.directoryHandle.getFileHandle(NOTES_FILE, { create: true });
+          const writable = await handle.createWritable();
+          await writable.write(JSON.stringify(state.notes, null, 2));
+          await writable.close();
+          toast(`Saved ${PROJECT_FILE} to folder.`);
+          setStatus(`Saved ${PROJECT_FILE}. Last PDF/page/layout are included.`);
+          return;
+        } catch (e) {
+          console.warn(e);
+          toast('Could not write to folder; exporting JSON instead.');
+        }
+      }
+      downloadFile(NOTES_FILE, JSON.stringify(state.notes, null, 2), 'application/json');
+      toast('Exported project JSON.');
+    }
+    function exportJson() { syncWorkspaceState(); downloadFile(PROJECT_FILE, JSON.stringify(state.notes, null, 2), 'application/json'); }
+    function updateRotationLabel() {
+      state.currentRotation = ((Number(state.currentRotation) % 360) + 360) % 360;
+      if (els.rotationLabel) els.rotationLabel.textContent = `${state.currentRotation}°`;
+    }
+    async function rotatePage(delta) {
+      if (!state.currentPdf) return toast('Open a PDF first.');
+      state.currentRotation = ((state.currentRotation + delta) % 360 + 360) % 360;
+      const docNote = currentDocNote();
+      if (docNote) docNote.rotation = state.currentRotation;
+      updateRotationLabel();
+      await scheduleSave();
+      await renderPage(state.currentPage);
+      toast(`Rotated to ${state.currentRotation}°.`);
+    }
+    function renderScanReport() {
+      if (!els.scanReport) return;
+      const count = state.docs.size;
+      const extras = state.scanMessages || [];
+      const ws = state.notes.workspace || {};
+      const lines = [
+        `Project file: ${PROJECT_FILE}`,
+        `Dedicated folder: ${state.directoryHandle ? 'selected' : 'not selected'}`,
+        `Folder memory: ${allCaptures().length} capture${allCaptures().length === 1 ? '' : 's'} in browser memory.`,
+        `Loaded PDFs: ${count}. Folder scans include subfolders.`,
+        ws.currentDocIdentity ? `Last saved place: ${ws.currentDocIdentity.path || ws.currentDocIdentity.name || 'PDF'} page ${ws.currentPage || 1}` : 'Last saved place: none yet.'
+      ];
+      if (extras.length) lines.push(...extras.slice(0, 5));
+      if (extras.length > 5) lines.push(`...and ${extras.length - 5} more scan message(s).`);
+      els.scanReport.innerHTML = lines.map(escapeHtml).join('<br>');
+    }
+    function dataUrlToUint8Array(dataUrl) {
+      const base64 = String(dataUrl || '').split(',')[1] || '';
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+    function scaledImageSize(width, height, maxWidth = 520, maxHeight = 360) {
+      width = Number(width) || maxWidth;
+      height = Number(height) || Math.round(width * 0.65);
+      const ratio = Math.min(maxWidth / width, maxHeight / height, 1);
+      return { width: Math.max(40, Math.round(width * ratio)), height: Math.max(30, Math.round(height * ratio)) };
+    }
+    async function exportDocx() {
+      const lib = window.docx;
+      if (!lib) return toast('DOCX library did not load. Check internet/CDN access or use Markdown export.');
+      const { Document, Packer, Paragraph, TextRun, ImageRun, HeadingLevel, AlignmentType, PageBreak } = lib;
+      const docs = Object.values(state.notes.documents || {}).map(normalizeDoc).filter(d => (d.captures || []).length);
+      if (!docs.length) return toast('No captures to export.');
+      const children = [];
+      children.push(new Paragraph({ text: 'BriefCatcher Capture Notes', heading: HeadingLevel.TITLE }));
+      children.push(new Paragraph({ children: [new TextRun({ text: `Exported: ${new Date().toLocaleString()}`, italics: true })] }));
+      children.push(new Paragraph({ children: [new TextRun({ text: 'Local export. Verify confidentiality policy before sharing.', italics: true })] }));
+      for (const doc of docs.sort((a,b) => (a.fileName || '').localeCompare(b.fileName || ''))) {
+        children.push(new Paragraph({ text: doc.path || doc.fileName || 'PDF', heading: HeadingLevel.HEADING_1 }));
+        const caps = [...(doc.captures || [])].sort((a,b) => a.page - b.page || new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+        for (const c of caps) {
+          const tagText = c.tags ? ` — ${c.tags}` : '';
+          const rotText = c.rotation ? ` — rotation ${c.rotation}°` : '';
+          children.push(new Paragraph({ children: [new TextRun({ text: `Page ${c.page}${rotText}${tagText}`, bold: true })] }));
+          const evDisp = fmtEventDisplay(eventValueFrom(c.eventAt, doc.dateStart, doc.dateEnd));
+          if (evDisp) children.push(new Paragraph({ children: [new TextRun({ text: `Event: ${evDisp}`, italics: true })] }));
+          if (c.imageDataUrl) {
+            try {
+              const dims = scaledImageSize(c.imageWidth, c.imageHeight);
+              children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new ImageRun({ data: dataUrlToUint8Array(c.imageDataUrl), transformation: dims })] }));
+            } catch (e) {
+              children.push(new Paragraph({ children: [new TextRun({ text: '[Capture image could not be embedded]', italics: true })] }));
+            }
+          } else {
+            children.push(new Paragraph({ children: [new TextRun({ text: '[Capture image erased or omitted]', italics: true })] }));
+          }
+          if (c.note) {
+            for (const line of String(c.note).split(/\n/)) children.push(new Paragraph({ text: line || ' ' }));
+          }
+          if (c.tags) children.push(new Paragraph({ children: [new TextRun({ text: `Tags: ${c.tags}`, italics: true })] }));
+          children.push(new Paragraph({ text: '' }));
+        }
+      }
+      const docxDoc = new Document({
+        creator: 'BriefCatcher',
+        title: 'BriefCatcher Capture Notes',
+        description: 'Local PDF capture notes exported from BriefCatcher.',
+        sections: [{ properties: {}, children }]
+      });
+      const blob = await Packer.toBlob(docxDoc);
+      downloadBlob('briefcatcher_capture_notes.docx', blob);
+      toast('Exported DOCX with captured images.');
+    }
+
+    function scaledPayloadImageSize(width, height, maxWidth, maxHeight) {
+      let w = Number(width) || 1, h = Number(height) || 1;
+      const wr = maxWidth / w, hr = maxHeight / h, r = Math.min(wr, hr, 1);
+      return { w: Math.max(1, Math.round(w * r)), h: Math.max(1, Math.round(h * r)) };
+    }
+    function buildPayloadSummaryLines(rows, scope, question, includeImages) {
+      const docs = [...new Set(rows.map(r => r.fileName || r.path || 'PDF'))];
+      return [
+        `Payload PDF exported locally.`,
+        `Generated: ${new Date().toLocaleString()}`,
+        `Scope: ${scope === 'current' ? 'Current PDF notes' : 'All loaded notes'}`,
+        `Sections included: ${rows.length}`,
+        `Source PDFs represented: ${docs.length}`,
+        `Capture images embedded: ${includeImages ? 'yes' : 'no'}`,
+        `Instruction: ${question}`
+      ].join('\n');
+    }
+    function exportPayloadPdf(rows, opts = {}) {
+      const lib = window.jspdf;
+      if (!lib?.jsPDF) return toast('PDF payload library did not load. Check internet/CDN access, or run from localhost.');
+      if (!rows.length) return toast('No captures available for the payload.');
+      const { jsPDF } = lib;
+      const pdf = new jsPDF({ unit: 'pt', format: 'letter', compress: true });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const margin = 46;
+      const contentW = pageW - margin * 2;
+      let y = margin;
+      const ensureSpace = (need) => {
+        if (y + need > pageH - margin) { pdf.addPage(); y = margin; }
+      };
+      const writeWrapped = (text, size = 11, extraGap = 6, style = 'normal') => {
+        pdf.setFont('helvetica', style);
+        pdf.setFontSize(size);
+        const lines = pdf.splitTextToSize(String(text || ''), contentW);
+        ensureSpace(lines.length * (size + 2) + extraGap);
+        pdf.text(lines, margin, y);
+        y += lines.length * (size + 2) + extraGap;
+      };
+      const scopeLabel = opts.scope === 'current' ? 'Current PDF notes' : 'All loaded notes';
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(20);
+      pdf.text('BriefCatcher AI Payload Bundle', margin, y); y += 24;
+      writeWrapped(`Generated locally on ${new Date().toLocaleString()}`, 10, 4, 'normal');
+      writeWrapped('Caution: Use only approved corporate/private AI workflows for confidential, privileged, or protected material.', 10, 10, 'italic');
+      writeWrapped(`Scope: ${scopeLabel}`, 11, 4, 'normal');
+      writeWrapped(`Sections included: ${rows.length}`, 11, 4, 'normal');
+      writeWrapped(`Instruction for the model: ${opts.question || ''}`, 11, 12, 'normal');
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(15); ensureSpace(24); pdf.text('Section Index', margin, y); y += 18;
+      rows.forEach((c, i) => {
+        const line = `S${i+1}. ${(c.fileName || c.path || 'PDF')} — page ${c.page}${c.tags ? ` — ${c.tags}` : ''}`;
+        writeWrapped(line, 10, 2, 'normal');
+      });
+      y += 8;
+      let lastFile = '';
+      rows.forEach((c, i) => {
+        const thisFile = c.fileName || c.path || 'PDF';
+        if (thisFile !== lastFile) {
+          ensureSpace(32);
+          pdf.setDrawColor(180, 180, 180);
+          pdf.line(margin, y, pageW - margin, y); y += 14;
+          pdf.setFont('helvetica', 'bold'); pdf.setFontSize(16);
+          pdf.text(thisFile, margin, y); y += 18;
+          lastFile = thisFile;
+        }
+        ensureSpace(48);
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(13);
+        pdf.text(`Section ${i+1} — Page ${c.page}${c.rotation ? ` — rotation ${c.rotation}°` : ''}`, margin, y); y += 16;
+        writeWrapped(`Source mapping: ${thisFile} | page ${c.page} | capture id ${c.id || 'n/a'}${c.tags ? ` | tags: ${c.tags}` : ''}`, 9, 6, 'normal');
+        if (opts.includeImages && c.imageDataUrl) {
+          try {
+            const dims = scaledPayloadImageSize(c.imageWidth, c.imageHeight, contentW, 280);
+            ensureSpace(dims.h + 18);
+            pdf.addImage(c.imageDataUrl, 'PNG', margin, y, dims.w, dims.h, undefined, 'FAST');
+            y += dims.h + 10;
+          } catch (e) {
+            writeWrapped('[Capture image could not be embedded]', 10, 6, 'italic');
+          }
+        } else {
+          writeWrapped('[Capture image omitted from payload PDF]', 10, 6, 'italic');
+        }
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(11);
+        ensureSpace(18); pdf.text('Comment / analyst note', margin, y); y += 14;
+        writeWrapped(c.note || '[No note entered.]', 11, 8, 'normal');
+        if (c.rect) writeWrapped(`Source box (relative coordinates): left ${Number(c.rect.left || 0).toFixed(3)}, top ${Number(c.rect.top || 0).toFixed(3)}, width ${Number(c.rect.width || 0).toFixed(3)}, height ${Number(c.rect.height || 0).toFixed(3)}`, 9, 10, 'italic');
+      });
+      pdf.save('briefcatcher_ai_payload.pdf');
+      els.payloadOutput.value = buildPayloadSummaryLines(rows, opts.scope, opts.question, opts.includeImages);
+      toast(`Exported payload PDF with ${rows.length} section${rows.length === 1 ? '' : 's'}.`, 3200);
+    }
+
+    function downloadBlob(name, blob) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
+    }
+    function exportMarkdown() {
+      const lines = ['# BriefCatcher Capture Notes', '', `Exported: ${new Date().toLocaleString()}`, ''];
+      const docs = Object.values(state.notes.documents || {}).sort((a,b) => (a.fileName || '').localeCompare(b.fileName || ''));
+      for (const doc of docs) {
+        const nd = normalizeDoc(doc);
+        lines.push(`## ${nd.path || nd.fileName || 'PDF'}`, '');
+        const caps = [...(nd.captures || [])].sort((a,b) => a.page - b.page || new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+        for (const c of caps) {
+          lines.push(`### Page ${c.page}${c.rotation ? ` — rotation ${c.rotation}°` : ''}${c.tags ? ` — ${c.tags}` : ''}`, '');
+          const evDisp = fmtEventDisplay(eventValueFrom(c.eventAt, nd.dateStart, nd.dateEnd));
+          if (evDisp) lines.push(`*Event: ${evDisp}*`, '');
+          lines.push(c.imageDataUrl ? `![Capture from page ${c.page}](${c.imageDataUrl})` : '_Capture image erased or omitted._', '');
+          if (c.note) lines.push(c.note, '');
+        }
+      }
+      downloadFile('briefcatcher_capture_notes.md', lines.join('\n'), 'text/markdown');
+    }
+    function downloadFile(name, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
+    }
+    async function importJsonFile(file) {
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || !parsed.documents) throw new Error('Not a BriefCatcher notes file.');
+        state.notes = parsed;
+        state.notes.version = 3; state.notes.mode = 'cut-capture';
+        for (const doc of Object.values(state.notes.documents || {})) normalizeDoc(doc);
+        await scheduleSave();
+        for (const doc of state.docs.values()) ensureDocNote(doc);
+        renderDocList(); renderCards(); drawSavedBoxes(els.pdfStage.querySelector('.savedLayer'));
+        toast('Imported notes JSON.');
+      } catch (e) { toast(`Import failed: ${e.message || e}`); }
+    }
+
+    function getBriefcatcherLocalStorageKeys() {
+      const out = {};
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (/briefcatcher/i.test(key || '')) out[key] = localStorage.getItem(key);
+        }
+      } catch (e) { out.error = String(e.message || e); }
+      return out;
+    }
+    function summarizeNotesForBiopsy(includeImages = false) {
+      const clone = JSON.parse(JSON.stringify(state.notes || { documents: {} }));
+      for (const doc of Object.values(clone.documents || {})) {
+        normalizeDoc(doc);
+        for (const c of doc.captures || []) {
+          const img = c.imageDataUrl || '';
+          c.imageDataUrlLength = img.length;
+          c.imageApproxBytes = img ? Math.round((img.split(',')[1] || '').length * 0.75) : 0;
+          c.imagePrefix = img ? img.slice(0, 32) : '';
+          if (!includeImages && img) c.imageDataUrl = `[omitted from biopsy: ${img.length} characters]`;
+        }
+      }
+      return clone;
+    }
+    async function buildStateBiopsyObject() {
+      const includeImages = !!els.biopsyIncludeImages?.checked;
+      const canvas = els.pdfStage.querySelector('canvas.pdfCanvas');
+      const wrap = els.pdfStage.querySelector('.pageCanvasWrap');
+      const storageEstimate = navigator.storage?.estimate ? await navigator.storage.estimate().catch(e => ({ error: String(e.message || e) })) : null;
+      const docsLoaded = [...state.docs.values()].sort((a,b) => (a.path || a.name).localeCompare(b.path || b.name)).map(doc => {
+        const noteDoc = state.notes.documents?.[doc.key];
+        return {
+          key: doc.key,
+          name: doc.name,
+          path: doc.path || doc.name,
+          size: doc.size || 0,
+          lastModified: doc.lastModified || 0,
+          lastModifiedISO: doc.lastModified ? new Date(doc.lastModified).toISOString() : null,
+          hasFileObject: !!doc.file,
+          hasFileHandle: !!doc.handle,
+          isCurrent: doc.key === state.currentKey,
+          captureCount: (normalizeDoc(noteDoc || { captures: [] }).captures || []).length
+        };
+      });
+      const noteDocs = Object.values(state.notes.documents || {}).map(normalizeDoc);
+      const totalCaptures = noteDocs.reduce((sum, d) => sum + (d.captures || []).length, 0);
+      const imageCaptures = noteDocs.reduce((sum, d) => sum + (d.captures || []).filter(c => !!c.imageDataUrl).length, 0);
+      const noteKeys = new Set(Object.keys(state.notes.documents || {}));
+      const loadedKeys = new Set([...state.docs.keys()]);
+      const mismatch = {
+        notesWithoutLoadedPdf: [...noteKeys].filter(k => !loadedKeys.has(k)).map(k => ({ key: k, fileName: state.notes.documents[k]?.fileName, path: state.notes.documents[k]?.path })),
+        loadedPdfsWithoutNotes: [...loadedKeys].filter(k => !noteKeys.has(k))
+      };
+      return {
+        kind: 'BriefCatcher State Biopsy',
+        appVersion: '3.2',
+        generatedAt: new Date().toISOString(),
+        privacy: includeImages ? 'RAW CAPTURE IMAGES INCLUDED because checkbox was selected.' : 'Raw capture images omitted by default; notes/file names remain included.',
+        environment: {
+          userAgent: navigator.userAgent,
+          platform: navigator.platform,
+          language: navigator.language,
+          urlProtocol: location.protocol,
+          urlPath: location.pathname,
+          viewport: { width: innerWidth, height: innerHeight, devicePixelRatio: devicePixelRatio || 1 },
+          support: {
+            showDirectoryPicker: 'showDirectoryPicker' in window,
+            indexedDB: 'indexedDB' in window,
+            localStorage: (() => { try { localStorage.setItem('__bc_test','1'); localStorage.removeItem('__bc_test'); return true; } catch { return false; } })(),
+            clipboard: !!navigator.clipboard,
+            storageEstimate: !!navigator.storage?.estimate,
+            docxLibraryLoaded: !!window.docx,
+            pdfjsVersion: pdfjsLib.version || null,
+            pdfjsVersionPin: PDFJS_VERSION_PIN,
+            pdfjsWorkerSrc: PDFJS_WORKER_SRC,
+            pdfjsAssetBase: PDFJS_BASE,
+            pdfjsLoadOptions: PDF_LOAD_OPTIONS
+          },
+          storageEstimate
+        },
+        appState: {
+          currentKey: state.currentKey,
+          currentDoc: currentDoc() ? { name: currentDoc().name, path: currentDoc().path, size: currentDoc().size, lastModified: currentDoc().lastModified } : null,
+          currentPage: state.currentPage,
+          currentPageCount: state.currentPdf?.numPages || null,
+          currentScale: state.currentScale,
+          currentRotation: state.currentRotation,
+          activeCaptureId: state.activeCaptureId,
+          viewMode: state.viewMode,
+          activeTab: state.activeTab,
+          captureEnabled: state.captureEnabled,
+          dragActive: !!state.drag,
+          directoryHandlePresent: !!state.directoryHandle,
+          docsLoadedCount: state.docs.size,
+          noteDocumentCount: noteDocs.length,
+          totalCaptures,
+          imageCaptures,
+          erasedOrNoImageCaptures: totalCaptures - imageCaptures,
+          searchText: els.noteSearch?.value || '',
+          lastBiopsyAt: state.lastBiopsyAt,
+          workspace: state.notes.workspace || null,
+          projectFile: PROJECT_FILE
+        },
+        renderState: {
+          canvas: canvas ? { width: canvas.width, height: canvas.height, cssWidth: canvas.style.width, cssHeight: canvas.style.height } : null,
+          pageWrap: wrap ? { datasetPage: wrap.dataset.page, clientWidth: wrap.clientWidth, clientHeight: wrap.clientHeight, scrollWidth: wrap.scrollWidth, scrollHeight: wrap.scrollHeight } : null,
+          pdfStage: { scrollTop: els.pdfStage.scrollTop, scrollLeft: els.pdfStage.scrollLeft, clientWidth: els.pdfStage.clientWidth, clientHeight: els.pdfStage.clientHeight, scrollWidth: els.pdfStage.scrollWidth, scrollHeight: els.pdfStage.scrollHeight }
+        },
+        docsLoaded,
+        mismatch,
+        scanMessages: state.scanMessages || [],
+        localStorage: getBriefcatcherLocalStorageKeys(),
+        recentDebugLog: DEBUG_LOG.slice(-80),
+        notes: summarizeNotesForBiopsy(includeImages)
+      };
+    }
+    async function refreshBiopsy() {
+      try {
+        state.lastBiopsyAt = new Date().toISOString();
+        debugLog('state.biopsy.refresh', { includeImages: !!els.biopsyIncludeImages?.checked });
+        const obj = await buildStateBiopsyObject();
+        els.biopsyOutput.value = JSON.stringify(obj, null, 2);
+        toast('State biopsy refreshed.');
+      } catch (e) {
+        console.error(e);
+        els.biopsyOutput.value = JSON.stringify({ kind: 'BriefCatcher State Biopsy', error: String(e.message || e), stack: e.stack || null }, null, 2);
+        toast('State biopsy failed; error shown in box.');
+      }
+    }
+    async function openBiopsyModal() {
+      els.biopsyModal.classList.remove('hidden');
+      await refreshBiopsy();
+    }
+    function closeBiopsyModal() { els.biopsyModal.classList.add('hidden'); }
+    function copyBiopsy() {
+      const text = els.biopsyOutput.value;
+      if (!text.trim()) return toast('Refresh the biopsy first.');
+      navigator.clipboard?.writeText(text).then(() => toast('State biopsy copied.')).catch(() => toast('Could not copy state biopsy.'));
+    }
+    function downloadBiopsy() {
+      const text = els.biopsyOutput.value;
+      if (!text.trim()) return toast('Refresh the biopsy first.');
+      downloadFile(`briefcatcher_state_biopsy_${new Date().toISOString().replace(/[:.]/g, '-')}.json`, text, 'application/json');
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const notebook = tab === 'notebook';
+      els.notebookTab.classList.toggle('active', notebook);
+      els.aiTab.classList.toggle('active', !notebook);
+      els.notebookHeaderBlock.classList.toggle('hidden', !notebook);
+      els.aiHeaderBlock.classList.toggle('hidden', notebook);
+      els.notebookActions.classList.toggle('hidden', !notebook);
+      els.cards.classList.toggle('hidden', !notebook);
+      els.payloadPane.classList.toggle('hidden', notebook);
+      scheduleSave();
+    }
+    function payloadRows() {
+      let rows = allCaptures();
+      if (els.payloadScope.value === 'current' && state.currentKey) rows = rows.filter(c => c.docKey === state.currentKey);
+      return rows.sort((a,b) => (a.fileName || '').localeCompare(b.fileName || '') || a.page - b.page || new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+    }
+    function buildPayload() {
+      const rows = payloadRows();
+      const includeImages = els.includeImages.checked;
+      const question = els.aiQuestion.value.trim() || 'Analyze these legal review notes. Summarize key facts, issues, risks, contradictions, follow-up questions, and possible argument structure.';
+      const warning = 'Use only an approved corporate/legal AI model. Do not paste privileged, confidential, protected, or corporate material into public AI tools.';
+      if (!rows.length) return toast('No captures available for payload export.');
+      if (els.payloadFormat.value === 'pdf') {
+        exportPayloadPdf(rows, { scope: els.payloadScope.value, question, includeImages });
+        return;
+      }
+      if (els.payloadFormat.value === 'json') {
+        const payload = {
+          warning,
+          instruction: question,
+          generatedAt: new Date().toISOString(),
+          scope: els.payloadScope.value,
+          captures: rows.map(c => ({
+            fileName: c.fileName, path: c.path || c.fileName, page: c.page, rotation: c.rotation || 0, tags: c.tags || '', note: c.note || '',
+            sourceBox: c.rect || null,
+            captureImageDataUrl: includeImages ? (c.imageDataUrl || '') : '[omitted]'
+          }))
+        };
+        els.payloadOutput.value = JSON.stringify(payload, null, 2);
+      } else {
+        const lines = [];
+        lines.push('# AI Review Payload');
+        lines.push('');
+        lines.push(`CAUTION: ${warning}`);
+        lines.push('');
+        lines.push('## Instruction');
+        lines.push(question);
+        lines.push('');
+        lines.push('## Source Notes');
+        let lastFile = '';
+        for (const c of rows) {
+          if (c.fileName !== lastFile) { lastFile = c.fileName || 'PDF'; lines.push('', `### ${lastFile}`); }
+          lines.push('', `- Page ${c.page}${c.rotation ? ` | Rotation: ${c.rotation}°` : ''}${c.tags ? ` | Tags: ${c.tags}` : ''}`);
+          if (c.note) lines.push(`  - Note: ${c.note.replace(/\n/g, '\n    ')}`);
+          if (includeImages) lines.push(`  - Capture image data URL: ${c.imageDataUrl || '[erased or unavailable]'}`);
+          else lines.push('  - Capture image: omitted from payload; see local BriefCatcher notes for visual clipping.');
+        }
+        els.payloadOutput.value = lines.join('\n');
+      }
+      toast(`Built payload from ${rows.length} capture${rows.length === 1 ? '' : 's'}.`);
+    }
+    function copyPayload() {
+      const text = els.payloadOutput.value;
+      if (!text.trim()) return toast('Build a payload first.');
+      navigator.clipboard?.writeText(text).then(() => toast('Payload copied.')).catch(() => toast('Could not copy payload.'));
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    }
+    function shortName(name) {
+      if (!name) return '';
+      return name.length > 24 ? name.slice(0, 10) + '…' + name.slice(-11) : name;
+    }
+
+    els.openFilesBtn.addEventListener('click', () => els.fileInput.click());
+    els.fileInput.addEventListener('change', async () => { await addFiles(els.fileInput.files); els.fileInput.value = ''; });
+    els.chooseFolderBtn.addEventListener('click', async () => {
+      if (!('showDirectoryPicker' in window)) return toast('Folder access requires Chrome/Edge or another File System Access API browser.');
+      try {
+        const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        await loadFolderFromHandle(handle, true);
+      } catch (e) { if (e?.name !== 'AbortError') toast(`Folder open failed: ${e.message || e}`); }
+    });
+    els.prevPageBtn.addEventListener('click', () => renderPage(state.currentPage - 1));
+    els.nextPageBtn.addEventListener('click', () => renderPage(state.currentPage + 1));
+    els.pageInput.addEventListener('change', () => renderPage(Number(els.pageInput.value) || state.currentPage));
+    els.scaleInput.addEventListener('change', () => renderPage(state.currentPage));
+    els.captureModeBtn.addEventListener('click', () => {
+      state.captureEnabled = !state.captureEnabled;
+      els.captureModeBtn.textContent = state.captureEnabled ? 'Capture: ON' : 'Capture: OFF';
+      els.captureModeBtn.classList.toggle('activeToggle', state.captureEnabled);
+      els.captureHint.textContent = state.captureEnabled ? 'Drag on the page to capture' : 'Capture paused';
+    });
+    els.saveBtn.addEventListener('click', saveNotes);
+    els.exportBtn.addEventListener('click', exportJson);
+    els.importBtn.addEventListener('click', () => els.importInput.click());
+    els.importInput.addEventListener('change', async () => { if (els.importInput.files[0]) await importJsonFile(els.importInput.files[0]); els.importInput.value = ''; });
+    els.mdBtn.addEventListener('click', exportMarkdown);
+    els.docxBtn.addEventListener('click', exportDocx);
+    els.rotateLeftBtn.addEventListener('click', () => rotatePage(-90));
+    els.rotateRightBtn.addEventListener('click', () => rotatePage(90));
+    els.stagePadInput?.addEventListener('input', () => { updateLayout({ stagePad: Number(els.stagePadInput.value) || 24 }); scheduleSave(); });
+    els.rightPaneWidthInput?.addEventListener('input', () => { updateLayout({ rightPaneWidth: Number(els.rightPaneWidthInput.value) || 520 }); scheduleSave(); });
+    els.toggleLeftPaneBtn?.addEventListener('click', () => { updateLayout({ leftVisible: !state.layout.leftVisible }); scheduleSave(); });
+    els.toggleRightPaneBtn?.addEventListener('click', () => { updateLayout({ rightVisible: !state.layout.rightVisible }); scheduleSave(); });
+    els.resetLayoutBtn?.addEventListener('click', resetLayout);
+    els.noteSearch.addEventListener('input', renderCards);
+    els.clearSearchBtn.addEventListener('click', () => { els.noteSearch.value = ''; renderCards(); });
+    els.docSortBtn?.addEventListener('click', () => { state.docSort = state.docSort === 'chrono' ? 'name' : 'chrono'; renderDocList(); scheduleSave(); });
+    els.showAllBtn.addEventListener('click', () => { state.viewMode = 'all'; renderCards(); toast('Showing all notes.'); });
+    els.showDocBtn.addEventListener('click', () => { state.viewMode = 'doc'; renderCards(); toast('Showing current PDF notes.'); });
+    els.noteSortBtn?.addEventListener('click', () => { state.noteSort = state.noteSort === 'chrono' ? 'recent' : 'chrono'; updateNoteSortBtn(); renderCards(); scheduleSave(); toast(state.noteSort === 'chrono' ? 'Notebook in chronological order.' : 'Notebook in most-recent order.'); });
+    els.notebookTab.addEventListener('click', () => switchTab('notebook'));
+    els.aiTab.addEventListener('click', () => switchTab('ai'));
+    els.buildPayloadBtn.addEventListener('click', buildPayload);
+    els.copyPayloadBtn.addEventListener('click', copyPayload);
+    els.stateBiopsyBtn.addEventListener('click', openBiopsyModal);
+    els.refreshBiopsyBtn.addEventListener('click', refreshBiopsy);
+    els.copyBiopsyBtn.addEventListener('click', copyBiopsy);
+    els.downloadBiopsyBtn.addEventListener('click', downloadBiopsy);
+    els.closeBiopsyBtn.addEventListener('click', closeBiopsyModal);
+    els.biopsyModal.addEventListener('click', (e) => { if (e.target === els.biopsyModal) closeBiopsyModal(); });
+    els.biopsyIncludeImages.addEventListener('change', refreshBiopsy);
+    els.helpBtn.addEventListener('click', () => els.helpModal.classList.remove('hidden'));
+    els.closeHelpBtn.addEventListener('click', () => els.helpModal.classList.add('hidden'));
+    els.helpModal.addEventListener('click', (e) => { if (e.target === els.helpModal) els.helpModal.classList.add('hidden'); });
+    window.addEventListener('keydown', (e) => {
+      if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName || '')) {
+        if (e.key === 'ArrowLeft') renderPage(state.currentPage - 1);
+        if (e.key === 'ArrowRight') renderPage(state.currentPage + 1);
+      }
+    });
+
+    debugLog('app.start', { version: '3.6', protocol: location.protocol, href: location.href, pdfjsVersionPin: PDFJS_VERSION_PIN, pdfjsBase: PDFJS_BASE });
+    await loadStoredNotes();
+    applyWorkspaceState();
+    applyLayout();
+    renderDocList();
+    renderCards();
+    renderScanReport();
+    updateRotationLabel();
+    tryRestoreFolder();
+  </script>
+</body>
+</html>
